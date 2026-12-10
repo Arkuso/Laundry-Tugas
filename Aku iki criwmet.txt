@@ -19,6 +19,7 @@ typedef struct {
     char id[5];        // id -> 4 karakter, diawali dengan huruf L, diikuti dengan 3 digit angka.
     char nama[50];      // nama -> menyimpan nama customer (bisa mengandung spasi).
     char telepon[14];   // telepon -> bisa diisi angka maksimal 13 digit.
+	int Layanan;		// Layanan -> Pilih Layanan 1-3
     int berat;
     float biaya;
 } transaksi;
