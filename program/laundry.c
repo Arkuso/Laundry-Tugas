@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-void menuUtama();
+void menuUtama(); // Tampilkan Menu Utama
 
-void errorOpsi();
+void errorOpsi(); // Tampilkan pesan error untuk opsi
 
 int pilihMenu();
 
@@ -17,7 +17,7 @@ void inputPelangganCriwmet();
 
 void inputPelangganReguler();
 
-
+void pilihCriwmet();
 
 int main() {   
     menuUtama();
@@ -40,7 +40,7 @@ void menuUtama() {
 }
 
 void errorOpsi() {
-    printf("ERROR: Nomor yang anda masukkan tidak ada dalam opsi.\n");
+    printf("\nERROR: Nomor yang anda masukkan tidak ada dalam opsi.\n");
 }
 
 int pilihMenu() {
@@ -80,28 +80,34 @@ void tipePelanggan() {
     printf("Tipe Pelanggan:\n");
     printf("1. Criwmet\n");
     printf("2. Reguler\n");
+    printf("3. Kembali ke menu utama\n");
     printf("========================================\n");
-    printf("Pilih menu (1-2): ");
+    printf("Pilih menu (1-3): ");
 }
 
 int pilihTipePelanggan() {
     int pilihan;
 
-    scanf("%d", pilihan);
-
-    if (pilihan < 1 || pilihan > 2) {
+    scanf("%d", &pilihan);
+    if (pilihan < 1 || pilihan > 3) {
         errorOpsi();
     } else if (pilihan == 1) {
         inputPelangganCriwmet();
     } else if (pilihan == 2) {
         inputPelangganReguler();
+    } else if (pilihan == 3) {
+        main();
     }
 }
 
 void inputPelangganCriwmet() {
-    
+    pilihCriwmet();
 }
 
 void inputPelangganReguler() {
+    
+}
+
+void pilihCriwmet() {
     
 }
