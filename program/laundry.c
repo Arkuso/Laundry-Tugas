@@ -22,26 +22,38 @@ void inputPelangganCriwmet();
 
 void inputPelanggan();
 
+int ambilID();
+
+void buatID();
+
+void tulisUlangID();
+
 void pilihCriwmet();
 
 void inputNama();
 
 void inputTelepon();
-    
+
+void menuPilihLayanan();
+
 void pilihLayanan();
 
 void inputBerat();
 
 void cekDiskon();
 
-void buatID();
+void biayaAwal();
 
-int main() {   
+void biayaFinal();
+
+int main()
+{
     menuUtama();
     pilihMenu();
 }
 
-void menuUtama() {
+void menuUtama()
+{
     system("cls");
     printf("========================================\n");
     printf("        APLIKASI LAUNDRY CRIWMET\n");
@@ -56,46 +68,59 @@ void menuUtama() {
     printf("Pilih menu (1-5): ");
 }
 
-void keluarProgram() {
+void keluarProgram()
+{
     printf("\nSampai Jumpa Lagi! :D");
     exit(1);
 }
 
-void errorOpsi() {
+void errorOpsi()
+{
     printf("\nERROR: Nomor yang anda masukkan tidak ada dalam opsi.\n");
 }
 
-void error(char pesan[]) {
+void error(char pesan[])
+{
     printf("\nERROR: %s\n", pesan);
 }
 
-int pilihMenu() {
+int pilihMenu()
+{
     int pilihan;
 
     scanf("%d", &pilihan);
 
-    if (pilihan < 1 || pilihan > 5) {
+    if (pilihan < 1 || pilihan > 5)
+    {
         errorOpsi();
-    } else if (pilihan == 1) {
+    }
+    else if (pilihan == 1)
+    {
         menuInputTransaksi();
-    } else if (pilihan == 2) {
-        
-    } else if (pilihan == 3) {
-        
-    } else if (pilihan == 4) {
-        
-    } else if (pilihan == 5) {
+    }
+    else if (pilihan == 2)
+    {
+    }
+    else if (pilihan == 3)
+    {
+    }
+    else if (pilihan == 4)
+    {
+    }
+    else if (pilihan == 5)
+    {
         keluarProgram();
     }
-
 }
 
-void menuInputTransaksi() {
+void menuInputTransaksi()
+{
     tipePelanggan();
     pilihTipePelanggan();
 }
 
-void tipePelanggan() {
+void tipePelanggan()
+{
     system("cls");
     printf("========================================\n");
     printf("        APLIKASI LAUNDRY CRIWMET\n");
@@ -109,101 +134,243 @@ void tipePelanggan() {
     printf("Pilih menu (1-3): ");
 }
 
-void pilihTipePelanggan() {
+void pilihTipePelanggan()
+{
     int pilihan;
 
     scanf("%d", &pilihan);
     getchar();
 
-    if (pilihan < 1 || pilihan > 3) {
+    if (pilihan < 1 || pilihan > 3)
+    {
         errorOpsi();
-    } else if (pilihan == 1) {
+    }
+    else if (pilihan == 1)
+    {
         inputPelangganCriwmet();
-    } else if (pilihan == 2) {
+    }
+    else if (pilihan == 2)
+    {
         inputPelanggan();
-    } else if (pilihan == 3) {
+    }
+    else if (pilihan == 3)
+    {
         main();
     }
 }
 
-void inputPelangganCriwmet() {
+void inputPelangganCriwmet()
+{
     pilihCriwmet();
 }
 
-void inputPelanggan() {     // Modular InputPelanggan
-    inputNama();
-    inputTelepon();
-    pilihLayanan();
-    inputBerat();
-    cekDiskon();
-    buatID();
-}
-
-void inputNama() {          
+void inputPelanggan()
+{ // Modular InputPelanggan
     char nama[50];
-    FILE *file = fopen("data.txt", "a");
+    inputNama(nama);
 
-    printf("\nMasukkan nama: ");
-    fgets(nama, sizeof(nama), stdin);
-
-    if (nama[0] == '\n') {
-        error("\nNama tidak boleh kosong.");
-        inputPelanggan();   
-    } else if (nama[0] == ' ') {
-        error("\nNama tidak boleh diawali spasi.");
-        return;
-    } else {
-        printf("Nama: %s", nama);
-    }
-
-    nama[strcspn(nama, "\n")] = '\0';
-    fprintf(file, "%s|", nama);
-
-    fclose(file);
-}
-
-void inputTelepon() {
     char telepon[15];
+    inputTelepon(telepon);
+    menuPilihLayanan();
+
+    char layanan[13];
+    pilihLayanan(layanan);
+
+    int berat;
+    inputBerat(&berat);
+
+    int diskon;
+    cekDiskon(berat, &diskon);
+
+    int biaya;
+    biayaAwal(berat, layanan, &biaya);
+    
+    int biayaAkhir;
+    biayaFinal(diskon, biaya, &biayaAkhir);
+
+    int id[5];
+    buatID(id);
+
     FILE *file = fopen("data.txt", "a");
-
-    printf("\nMasukkan nomor telepon: ");
-    fgets(telepon, sizeof(telepon), stdin); // Dilebihkan agar bisa memberikan error kepada pengguna, bahwasannya nomor telepon yang dimasukkan tidak valid
-
-    if (telepon[0] == '\n') {
-        error("\nNomor telepon tidak boleh kosong.");
-        inputPelanggan();   
-    } else if (telepon[0] == ' ') {
-        error("\nNomor telepon tidak boleh diawali spasi.");
-        return;
-    } else if (strlen(telepon) < 10 || strlen(telepon) > 13) {
-        error("\nPanjang nomor telepon tidak valid.");
-    } else {
-        printf("Telepon: %s", telepon);
-    }
-
-    telepon[strcspn(telepon, "\n")] = '\0';
-    fprintf(file, "%s|", telepon);
-
+    fprintf(file, "%s|%s|%s|%s|%d|%d\n", id, nama, telepon, layanan, berat, biayaAkhir);
     fclose(file);
 }
-    
-void pilihLayanan() {
 
+int ambilID()
+{
+    int idTerakhir = 0;
+    FILE *file = fopen("lastID.txt", "r");
+
+    if (file != NULL)
+    {
+        if (fscanf(file, "%d", &idTerakhir) != 1)
+        {
+            fclose(file);
+            return -1;
+        }
+
+        fclose(file);
+    }
+
+    return idTerakhir;
 }
 
-void inputBerat() {
+void buatID(char id[5])
+{
+    int idTerakhir = ambilID();
 
+    if (idTerakhir < 0 || idTerakhir >= 999)
+    {
+        return;
+    }
+
+    idTerakhir++;
+
+    sprintf(id, "L%03d", idTerakhir);
+
+    tulisUlangID(idTerakhir);
 }
 
-void cekDiskon() {
+void tulisUlangID(int idTerakhir)
+{
+    FILE *file = fopen("lastID.txt", "w");
 
+    if (file == NULL)
+    {
+        return;
+    }
+
+    fprintf(file, "%d", idTerakhir);
+    fclose(file);
 }
 
-void buatID() {
-    
-}                           // Modular InputPelanggan Sampai Sini
+void inputNama(char nama[50])
+{
+    printf("\nMasukkan nama: ");
+    fgets(nama, 50, stdin);
 
-void pilihCriwmet() {
-
+    if (nama[0] == '\n')
+    {
+        error("\nNama tidak boleh kosong.");
+        inputNama(nama);
+    }
+    else if (nama[0] == ' ')
+    {
+        error("\nNama tidak boleh diawali spasi.");
+        inputNama(nama);
+    }
+    else
+    {
+        nama[strcspn(nama, "\n")] = '\0';
+    }
 }
 
+void inputTelepon(char telepon[15]) // Parameter Input/Output
+{
+    printf("\nMasukkan nomor telepon: ");
+    fgets(telepon, 15, stdin);
+
+    if (telepon[15] == '\n')
+    {
+        error("\nNomor telepon tidak boleh kosong.");
+        inputTelepon(telepon);
+    }
+    else if (telepon[0] == ' ')
+    {
+        error("\nNomor telepon tidak boleh diawali spasi.");
+        inputNama(telepon);
+    }
+    else
+    {
+        telepon[strcspn(telepon, "\n")] = '\0';
+    }
+}
+
+void menuPilihLayanan()
+{
+    printf("\nTipe Pelanggan:\n");
+    printf("1. Cuci Kering\n");
+    printf("2. Cuci Setrika\n");
+    printf("3. Express\n");
+    printf("\nPilih menu (1-3): ");
+}
+
+void pilihLayanan(char layanan[13]) // Parameter Output
+{
+    int pilihan;
+
+    scanf("%d", &pilihan);
+    getchar();
+
+    if (pilihan < 1 || pilihan > 3)
+    {
+        errorOpsi();
+        return;
+    }
+    else if (pilihan == 1)
+    {
+        strcpy(layanan, "Cuci Kering");
+    }
+    else if (pilihan == 2)
+    {
+        strcpy(layanan, "Cuci Setrika");
+    }
+    else if (pilihan == 3)
+    {
+        strcpy(layanan, "Express");
+    }
+}
+
+void inputBerat(int *berat)
+{
+    printf("\nMasukkan berat cucian: ");
+
+    if (scanf("%d", berat) != 1)
+    {
+        error("Berat harus berupa angka.");
+    }
+    else if (*berat <= 0)
+    {
+        error("Berat harus lebih dari 0.");
+    }
+}
+
+void biayaAwal(int berat, char layanan[13], int *biayaAwal)
+{
+    if (strcmp(layanan, "Cuci Kering") == 0)
+    {
+        *biayaAwal = 5000 * berat;
+    }
+    else if (strcmp(layanan, "Cuci Setrika") == 0)
+    {
+        *biayaAwal = 7000 * berat;
+    }
+    else if (strcmp(layanan, "Express") == 0)
+    {
+        *biayaAwal = 10000 * berat;
+    }
+}
+
+void cekDiskon(int berat, int *diskon)
+{
+    if (berat > 5)
+    {
+        *diskon = 10; //persen
+    } 
+    else
+    {
+        *diskon = 0;
+    } 
+} 
+
+void biayaFinal(int diskon, int biayaAwal, int *biayaFinal) 
+{
+    *biayaFinal = biayaAwal - biayaAwal * (diskon / 100);
+}
+// Modular InputPelanggan Sampai Sini
+
+
+
+void pilihCriwmet()
+{
+}
