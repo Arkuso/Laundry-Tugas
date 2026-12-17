@@ -4,9 +4,7 @@
 
 void menuUtama(); // Tampilkan Menu Utama
 
-void keluarProgram();
-
-void errorOpsi(); // Tampilkan pesan error untuk opsi
+void keluarProgram();// Tampilkan pesan error untuk opsi
 
 void error();
 
@@ -74,11 +72,6 @@ void keluarProgram()
     exit(1);
 }
 
-void errorOpsi()
-{
-    printf("\nERROR: Nomor yang anda masukkan tidak ada dalam opsi.\n");
-}
-
 void error(char pesan[])
 {
     printf("\nERROR: %s\n", pesan);
@@ -92,7 +85,7 @@ int pilihMenu()
 
     if (pilihan < 1 || pilihan > 5)
     {
-        errorOpsi();
+        error("Nomor yang anda masukkan tidak ada dalam opsi.");
     }
     else if (pilihan == 1)
     {
@@ -143,7 +136,7 @@ void pilihTipePelanggan()
 
     if (pilihan < 1 || pilihan > 3)
     {
-        errorOpsi();
+        error("Nomor yang anda masukkan tidak ada dalam opsi.");
     }
     else if (pilihan == 1)
     {
@@ -304,7 +297,7 @@ void pilihLayanan(char layanan[13]) // Parameter Output
 
     if (pilihan < 1 || pilihan > 3)
     {
-        errorOpsi();
+        error("Nomor yang anda masukkan tidak ada dalam opsi.");
         return;
     }
     else if (pilihan == 1)
