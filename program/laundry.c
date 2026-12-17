@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 void menuUtama(); // Tampilkan Menu Utama
 
@@ -244,12 +245,17 @@ void inputNama(char nama[50])
 
     if (nama[0] == '\n')
     {
-        error("\nNama tidak boleh kosong.");
+        error("Nama tidak boleh kosong.");
         inputNama(nama);
     }
     else if (nama[0] == ' ')
     {
-        error("\nNama tidak boleh diawali spasi.");
+        error("Nama tidak boleh diawali spasi.");
+        inputNama(nama);
+    }
+    else if (strpbrk(nama, "1234567890")) 
+    {
+        error("Nama tidak boleh berisi angka.");
         inputNama(nama);
     }
     else
@@ -263,17 +269,25 @@ void inputTelepon(char telepon[15]) // Parameter Input/Output
     printf("\nMasukkan nomor telepon: ");
     fgets(telepon, 15, stdin);
 
-    if (telepon[15] == '\n')
+    if (telepon[0] == '\n')
     {
-        error("\nNomor telepon tidak boleh kosong.");
+        error("Nomor telepon tidak boleh kosong.");
         inputTelepon(telepon);
     }
     else if (telepon[0] == ' ')
     {
-        error("\nNomor telepon tidak boleh diawali spasi.");
-        inputNama(telepon);
+        error("Nomor telepon tidak boleh diawali spasi.");
+        inputTelepon(telepon);
     }
-    else
+    else if (strlen(telepon) < 11 || strlen(telepon) > 13) {
+        error("Jumlah digit nomor telepon tidak sesuai.");
+        inputTelepon(telepon);
+    }
+    else if (strpbrk(telepon, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")) 
+    {
+        error("Nomor telepon tidak boleh berisi huruf.");
+        inputTelepon(telepon);
+    }
     {
         telepon[strcspn(telepon, "\n")] = '\0';
     }
@@ -298,7 +312,8 @@ void pilihLayanan(char layanan[13]) // Parameter Output
     if (pilihan < 1 || pilihan > 3)
     {
         error("Nomor yang anda masukkan tidak ada dalam opsi.");
-        return;
+        menuPilihLayanan();
+        pilihLayanan(layanan);
     }
     else if (pilihan == 1)
     {
@@ -358,7 +373,7 @@ void cekDiskon(int berat, int *diskon)
 
 void biayaFinal(int diskon, int biayaAwal, int *biayaFinal) 
 {
-    *biayaFinal = biayaAwal - biayaAwal * (diskon / 100);
+    *biayaFinal = biayaAwal - (biayaAwal * diskon / 100);
 }
 // Modular InputPelanggan Sampai Sini
 
