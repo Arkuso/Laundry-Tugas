@@ -188,7 +188,7 @@ void inputPelanggan()
     int biayaAkhir;
     biayaFinal(diskon, biaya, &biayaAkhir);
 
-    int id[5];
+    char id[5];
     buatID(id);
 
     FILE *file = fopen("data.txt", "a");
@@ -205,8 +205,7 @@ int ambilID()
     {
         if (fscanf(file, "%d", &idTerakhir) != 1)
         {
-            fclose(file);
-            return -1;
+            idTerakhir = 0;
         }
 
         fclose(file);
@@ -302,9 +301,9 @@ void inputTelepon(char telepon[15]) // Parameter Input/Output
 void menuPilihLayanan()
 {
     printf("\nTipe Pelanggan:\n");
-    printf("1. Cuci Kering\n");
-    printf("2. Cuci Setrika\n");
-    printf("3. Express\n");
+    printf("1. Cuci Kering (Rp 5.000/kg)\n");
+    printf("2. Cuci Setrika (Rp 7.000/kg)\n");
+    printf("3. Express (Rp 10.000/kg)\n");
     printf("\nPilih menu (1-3): ");
 }
 
