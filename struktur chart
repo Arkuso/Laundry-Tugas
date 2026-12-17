@@ -1,0 +1,18 @@
+program utama nyambung ke = [
+    void menuUtama nyambung ke = [
+        pilihMenu = [
+            void menuInputTransaksi = [
+                menuInputTransaksi = [
+                    tipePelanggan = []
+                ]
+            ]
+            void cetakDataLaundry = []
+            void searchTransaksi = []
+            void kelolaMember = []
+            void keluarProgram = []
+        ]
+        
+        void error = []
+        void errorOpsi = []
+    ]
+]
