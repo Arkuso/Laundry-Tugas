@@ -46,6 +46,11 @@ void biayaAwal();
 
 void biayaFinal();
 
+void menuCetakData();
+
+void tampilkanSemuaTransaksi();
+
+
 int main()
 {
     menuUtama();
@@ -100,6 +105,7 @@ int pilihMenu()
     }
     else if (pilihan == 2)
     {
+        menuCetakData();
     }
     else if (pilihan == 3)
     {
@@ -373,4 +379,130 @@ void biayaFinal(int diskon, int biayaAwal, int *biayaFinal)
 
 void pilihCriwmet()
 {
+}
+
+void menuCetakData()
+{
+    int pilihan = 0;
+
+    while (1)
+    {
+        system("cls");
+        printf("========================================\n");
+        printf("        APLIKASI LAUNDRY CRIWMET\n");
+        printf("       ---[ CETAK DATA LAUNDRY ]---\n");
+        printf("========================================\n");
+        printf("1. Tampilkan Semua Transaksi\n");
+        printf("2. Filter Berdasarkan Jenis Layanan\n");
+        printf("3. Tampilkan Ringkasan Rekapitulasi\n");
+        printf("4. Kembali ke Menu Utama\n");
+        printf("========================================\n");
+        printf("Pilih opsi laporan (1-4): ");
+
+        if (scanf("%d", &pilihan) != 1)
+        {
+            while (getchar() != '\n');
+            errorOpsi();
+            printf("Tekan Enter untuk melanjutkan...");
+            getchar();
+            continue;
+        }
+        getchar();
+
+        if (pilihan == 1)
+        {
+            tampilkanSemuaTransaksi();
+        }
+        else if (pilihan == 2 || pilihan == 3)
+        {
+            getchar();
+        }
+        else if (pilihan == 4)
+        {
+            system("cls");
+            menuUtama();
+            pilihMenu();
+            return;
+        }
+        else
+        {
+            errorOpsi();
+            printf("Tekan Enter untuk melanjutkan...");
+            getchar();
+        }
+    }
+}
+
+void tampilkanSemuaTransaksi()
+{
+    system("cls");
+    printf("====================================================================================================\n");
+    printf("                                   === LAPORAN LAUNDRY CRIWMET ===                                  \n");
+    printf("                                           Semua Transaksi                                          \n");
+    printf("====================================================================================================\n");
+
+    FILE *fp = fopen("data.txt", "r");
+    if (fp == NULL)
+    {
+        printf("  File 'data.txt' belum ada atau tidak dapat dibuka.\n");
+        printf("====================================================================================================\n");
+        printf("\nTekan Enter untuk kembali...");
+        getchar();
+        system("cls");
+        return;
+    }
+
+    printf("| %-6s | %-22s | %-15s | %-14s | %-10s | %-14s |\n",
+           "ID", "Nama Pelanggan", "No. Telepon", "Jenis Layanan", "Berat", "Total Biaya");
+    printf("----------------------------------------------------------------------------------------------------\n");
+
+    char baris[256];
+    int totalTransaksi = 0;
+    int totalBerat = 0;
+    long long totalPendapatan = 0;
+
+    while (fgets(baris, sizeof(baris), fp) != NULL)
+    {
+        size_t len = strlen(baris);
+        while (len > 0 && (baris[len - 1] == '\n' || baris[len - 1] == '\r'))
+        {
+            baris[--len] = '\0';
+        }
+        if (baris[0] == '\0')
+        {
+            continue;
+        }
+
+        char *id = strtok(baris, "|");
+        char *nama = strtok(NULL, "|");
+        char *telp = strtok(NULL, "|");
+        char *layanan = strtok(NULL, "|");
+        char *beratStr = strtok(NULL, "|");
+        char *biayaStr = strtok(NULL, "|");
+
+        if (id && nama && telp && layanan && beratStr && biayaStr)
+        {
+            printf("| %-6.6s | %-22.22s | %-15.15s | %-14.14s | %7s kg | Rp %-11s |\n",
+                   id, nama, telp, layanan, beratStr, biayaStr);
+            totalTransaksi++;
+            totalBerat += atoi(beratStr);
+            totalPendapatan += atoll(biayaStr);
+        }
+    }
+
+    fclose(fp);
+
+    if (totalTransaksi == 0)
+    {
+        printf("  Belum ada data transaksi.\n");
+    }
+
+    printf("----------------------------------------------------------------------------------------------------\n");
+    printf("Total Transaksi     : %d\n", totalTransaksi);
+    printf("Total Berat Laundry : %d kg\n", totalBerat);
+    printf("Total Pendapatan    : Rp %lld\n", totalPendapatan);
+    printf("====================================================================================================\n");
+    printf("\nTekan Enter untuk kembali...");
+    getchar();
+    system("cls");
 }
