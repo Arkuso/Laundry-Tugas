@@ -1,0 +1,64 @@
+fungsi 
+- ngitung biaya awal (input dari berat sama jenis layanan)
+- ngitung diskon
+- ngitung biaya final
+- ngitung total pendapatan (biaya semua user dijumlahkan)
+- ngitung jumlah pelanggan
+- ngitung jumlah berat (semua berat cucian user dijumlahkan)
+- ngitung jumlah pelanggan yang dapet diskon
+
+prosedur
+- tampilkan laporan
+- tampilkan tabel customer
+- tampikan jumlah transaksi
+- tampilkan total berat cucian
+- tampilkan transaksi diskon
+- tampilkan total pendapatan
+
+typedef struct {
+    char id[5];        // id -> 4 karakter, diawali dengan huruf L, diikuti dengan 3 digit angka.
+    char nama[50];      // nama -> menyimpan nama customer (bisa mengandung spasi).
+    char telepon[14];   // telepon -> bisa diisi angka maksimal 13 digit.
+	int Layanan;		// Layanan -> Pilih Layanan 1-3
+    int berat;
+    float biaya;
+} transaksi;
+
+transaksi t1;
+
+int jumlahTransaksi;    // menjumlahkan
+int totalBerat;         // menjumlahkan semua berat pada setiap customer.
+int jmlTransaksiDiskon; // berisi data jumlah transaksi yang memiliki diskon.
+int totalPendapatan;    // menjumlahkan semua biaya pada setiap customer.
+int nid;
+
+float biayaAwal();
+/* MODUL : biayaAwal()
+	DESKRIPSI : Menghitung biaya customer.
+	INPUT : 
+		berat ? berat yang diinput user
+		nomorLayanan ? untuk menentukan layanan yang dipilih.
+	OUTPUT :	
+		mengembalikan nilai dari berat dikali harga dari layanan */
+
+float hitungDiskon();
+/* MODUL : hitungDiskon();
+	DESKRIPSI : Menghitung diskon customer.
+	INPUT : 
+		biaya ? berat yang diinput user
+		nomorLayanan ? untuk menentukan layanan yang dipilih.
+	OUTPUT :
+		mengembalikan diskon yang didapat user.
+	
+
+float biayaFinal();
+/* MODUL : biayaFinal();
+	
+
+float totalPendapatan();
+
+int jumlahPelanggan();
+
+int jumlahBerat();
+
+int jumlahPelangganBerdiskon();
