@@ -1,0 +1,22 @@
+name: Test Compile C
+
+on:
+  push:
+    branches: [ main, Rafael ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Cek daftar file
+        run: find . -maxdepth 4 -name "*.c"
+
+      - name: Compile semua file C
+        run: |
+          gcc -Wall -Wextra program/*.c -o program/app
