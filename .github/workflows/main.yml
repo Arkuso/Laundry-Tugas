@@ -19,4 +19,4 @@ jobs:
 
       - name: Compile semua file C
         run: |
-          gcc -Wall -Wextra program/*.c -o program/app
+            gcc -std=gnu11 program/*.c -o program/app
