@@ -7,9 +7,9 @@ void menuUtama(); // Tampilkan Menu Utama
 
 void keluarProgram();// Tampilkan pesan error untuk opsi
 
-void error();
+void error(char pesan[]);
 
-int pilihMenu();
+void pilihMenu();
 
 void menuInputTransaksi();
 
@@ -23,27 +23,27 @@ void inputPelanggan();
 
 int ambilID();
 
-void buatID();
+void buatID(char id[5]);
 
-void tulisUlangID();
+void tulisUlangID(int idTerakhir);
 
 void pilihCriwmet();
 
-void inputNama();
+void inputNama(char nama[50]);
 
-void inputTelepon();
+void inputTelepon(char telepon[15]);
 
 void menuPilihLayanan();
 
-void pilihLayanan();
+void pilihLayanan(char layanan[13]);
 
-void inputBerat();
+void inputBerat(int *berat);
 
-void cekDiskon();
+void cekDiskon(int berat, int *diskon);
 
-void biayaAwal();
+void biayaAwal(int berat, char layanan[13], int *biayaAwal);
 
-void biayaFinal();
+void biayaFinal(int diskon, int biayaAwal, int *biayaFinal);
 
 void menuCetakData();
 
@@ -83,7 +83,7 @@ void error(char pesan[])
     printf("\nERROR: %s\n", pesan);
 }
 
-int pilihMenu()
+void pilihMenu()
 {
     int pilihan;
 
@@ -409,7 +409,7 @@ void menuCetakData()
         if (scanf("%d", &pilihan) != 1)
         {
             while (getchar() != '\n');
-            errorOpsi();
+            error("Nomor yang anda masukkan tidak ada dalam opsi.");
             printf("Tekan Enter untuk melanjutkan...");
             getchar();
             continue;
@@ -433,7 +433,7 @@ void menuCetakData()
         }
         else
         {
-            errorOpsi();
+            error("Nomor yang anda masukkan tidak ada dalam opsi.");
             printf("Tekan Enter untuk melanjutkan...");
             getchar();
         }
