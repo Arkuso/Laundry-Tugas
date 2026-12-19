@@ -7,9 +7,9 @@ void menuUtama(); // Tampilkan Menu Utama
 
 void keluarProgram();// Tampilkan pesan error untuk opsi
 
-void error();
+void error(char pesan[]);
 
-int pilihMenu();
+void pilihMenu();
 
 void menuInputTransaksi();
 
@@ -23,31 +23,35 @@ void inputPelanggan();
 
 int ambilID();
 
-void buatID();
+void buatID(char id[5]);
 
-void tulisUlangID();
+void tulisUlangID(int idTerakhir);
 
 void pilihCriwmet();
 
-void inputNama();
+void inputNama(char nama[50]);
 
-void inputTelepon();
+void inputTelepon(char telepon[15]);
 
 void menuPilihLayanan();
 
-void pilihLayanan();
+void pilihLayanan(char layanan[13]);
 
-void inputBerat();
+void inputBerat(int *berat);
 
-void cekDiskon();
+void cekDiskon(int berat, int *diskon);
 
-void biayaAwal();
+void biayaAwal(int berat, char layanan[13], int *biayaAwal);
 
-void biayaFinal();
+void biayaFinal(int diskon, int biayaAwal, int *biayaFinal);
 
 void menuCetakData();
 
 void tampilkanSemuaTransaksi();
+
+void filterJenisLayanan();
+
+void tampilkanTransaksi(char filterLayanan[]);
 
 
 int main()
@@ -83,7 +87,7 @@ void error(char pesan[])
     printf("\nERROR: %s\n", pesan);
 }
 
-int pilihMenu()
+void pilihMenu()
 {
     int pilihan;
 
@@ -409,7 +413,7 @@ void menuCetakData()
         if (scanf("%d", &pilihan) != 1)
         {
             while (getchar() != '\n');
-            errorOpsi();
+            error("Nomor yang anda masukkan tidak ada dalam opsi.");
             printf("Tekan Enter untuk melanjutkan...");
             getchar();
             continue;
@@ -420,7 +424,11 @@ void menuCetakData()
         {
             tampilkanSemuaTransaksi();
         }
-        else if (pilihan == 2 || pilihan == 3)
+        else if (pilihan == 2)
+        {
+            filterJenisLayanan();
+        }
+        else if (pilihan == 3)
         {
             getchar();
         }
@@ -433,7 +441,7 @@ void menuCetakData()
         }
         else
         {
-            errorOpsi();
+            error("Nomor yang anda masukkan tidak ada dalam opsi.");
             printf("Tekan Enter untuk melanjutkan...");
             getchar();
         }
@@ -442,10 +450,42 @@ void menuCetakData()
 
 void tampilkanSemuaTransaksi()
 {
+    tampilkanTransaksi("");
+}
+
+void filterJenisLayanan()
+{
+    system("cls");
+    printf("========================================\n");
+    printf("        APLIKASI LAUNDRY CRIWMET\n");
+    printf("     ---[ FILTER JENIS LAYANAN ]---\n");
+    printf("========================================\n");
+    menuPilihLayanan();
+
+    char layanan[13];
+    pilihLayanan(layanan);
+
+    tampilkanTransaksi(layanan);
+}
+
+// filterLayanan kosong ("") berarti tampilkan semua transaksi
+void tampilkanTransaksi(char filterLayanan[])
+{
+    char subJudul[60];
+    if (filterLayanan[0] == '\0')
+    {
+        strcpy(subJudul, "Semua Transaksi");
+    }
+    else
+    {
+        sprintf(subJudul, "Filter Jenis Layanan: %s", filterLayanan);
+    }
+    int spasi = (100 - (int)strlen(subJudul)) / 2;
+
     system("cls");
     printf("====================================================================================================\n");
     printf("                                   === LAPORAN LAUNDRY CRIWMET ===                                  \n");
-    printf("                                           Semua Transaksi                                          \n");
+    printf("%*s%s\n", spasi, "", subJudul);
     printf("====================================================================================================\n");
 
     FILE *fp = fopen("data.txt", "r");
@@ -489,6 +529,11 @@ void tampilkanSemuaTransaksi()
 
         if (id && nama && telp && layanan && beratStr && biayaStr)
         {
+            if (filterLayanan[0] != '\0' && strcmp(layanan, filterLayanan) != 0)
+            {
+                continue;
+            }
+
             printf("| %-6.6s | %-22.22s | %-15.15s | %-14.14s | %7s kg | Rp %-11s |\n",
                    id, nama, telp, layanan, beratStr, biayaStr);
             totalTransaksi++;
@@ -501,7 +546,14 @@ void tampilkanSemuaTransaksi()
 
     if (totalTransaksi == 0)
     {
-        printf("  Belum ada data transaksi.\n");
+        if (filterLayanan[0] == '\0')
+        {
+            printf("  Belum ada data transaksi.\n");
+        }
+        else
+        {
+            printf("  Belum ada transaksi dengan layanan %s.\n", filterLayanan);
+        }
     }
 
     printf("----------------------------------------------------------------------------------------------------\n");
