@@ -4,34 +4,81 @@
 #include <ctype.h>
 
 void menuUtama(); // Tampilkan Menu Utama
-void keluarProgram();
+
+void keluarProgram();// Tampilkan pesan error untuk opsi
+
 void error(char pesan[]);
+
 void pilihMenu();
+
 void menuInputTransaksi();
+
+int jumlahInputTransaksi();
+
+void pengulanganInputTransaksi(int jumlahInput);
+
 void tipePelanggan();
+
 void pilihTipePelanggan();
+
 void inputPelangganCriwmet();
+
 void inputPelanggan();
+
 int ambilID();
+
 void buatID(char id[5]);
+
 void tulisUlangID(int idTerakhir);
+
 void pilihCriwmet();
+
 void inputNama(char nama[50]);
+
 void inputTelepon(char telepon[15]);
+
 void menuPilihLayanan();
+
 void pilihLayanan(char layanan[13]);
+
 void inputBerat(int *berat);
+
 void cekDiskon(int berat, int *diskon);
+
 void biayaAwal(int berat, char layanan[13], int *biayaAwal);
+
 void biayaFinal(int diskon, int biayaAwal, int *biayaFinal);
 
-// Prototipe Cetak Data (dari main)
+int validasiPilihan(int pilihan, int batas);
+
+int validasiNama(char nama[50]);
+
+int validasiTelepon(char telepon[15]);
+
+void validasiBerat(int hasil, int *berat);
+
+// Prototipe Cetak Data (Opsi 2 - Modular)
+void tampilkanMenuCetakData();
+
 void menuCetakData();
+
+void cetakHeaderLaporan(char subJudul[]);
+
+void cetakHeaderTabel();
+
+void cetakSatuBaris(char id[], char nama[], char telp[], char layanan[], char berat[], char biaya[]);
+
+void cetakRingkasanLaporan(int totalTransaksi, int totalBerat, long long totalPendapatan);
+
 void tampilkanSemuaTransaksi();
+
 void filterJenisLayanan();
+
 void tampilkanTransaksi(char filterLayanan[]);
 
-// Prototipe Kelola Member (tambahan Arsya)
+void tampilkanRingkasanRekapitulasi();
+
+// Prototipe Kelola Member (Opsi 4 - Arsya)
 void menuKelolaMember();
 int ambilIDMember();
 void buatIDMember(char id[5]);
@@ -66,6 +113,7 @@ void menuUtama()
 
 void keluarProgram()
 {
+    system("cls");
     printf("\nSampai Jumpa Lagi! :D\n");
     exit(0);
 }
@@ -82,9 +130,9 @@ void pilihMenu()
     scanf("%d", &pilihan);
     getchar();
 
-    if (pilihan < 1 || pilihan > 5)
+    if (!validasiPilihan(pilihan, 5))
     {
-        error("Nomor yang anda masukkan tidak ada dalam opsi.");
+        return;
     }
     else if (pilihan == 1)
     {
@@ -109,8 +157,32 @@ void pilihMenu()
 
 void menuInputTransaksi()
 {
-    tipePelanggan();
-    pilihTipePelanggan();
+    int jumlahInput = jumlahInputTransaksi();
+    pengulanganInputTransaksi(jumlahInput);
+}
+
+int jumlahInputTransaksi()
+{
+    int jumlahInput = 0;
+
+    system("cls");
+    printf("Berapa transaksi yang ingin diinput?\n");
+
+    scanf("%d", &jumlahInput);
+
+    return jumlahInput;
+}
+
+void pengulanganInputTransaksi(int jumlahInput)
+{
+    int i = 0;
+
+    while (i < jumlahInput)
+    {
+        tipePelanggan();
+        pilihTipePelanggan();
+        i++;
+    }
 }
 
 void tipePelanggan()
@@ -135,9 +207,9 @@ void pilihTipePelanggan()
     scanf("%d", &pilihan);
     getchar();
 
-    if (pilihan < 1 || pilihan > 3)
+    if (!validasiPilihan(pilihan, 3))
     {
-        error("Nomor yang anda masukkan tidak ada dalam opsi.");
+        return;
     }
     else if (pilihan == 1)
     {
@@ -182,8 +254,14 @@ void inputPelanggan()
     int biayaAkhir;
     biayaFinal(diskon, biaya, &biayaAkhir);
 
-    char id[5];
+    char id[5] = "";
     buatID(id);
+
+    if (id[0] == '\0')
+    {
+        error("ID transaksi tidak dapat dibuat.");
+        return;
+    }
 
     FILE *file = fopen("data.txt", "a");
     if (file != NULL)
@@ -200,9 +278,15 @@ int ambilID()
 
     if (file != NULL)
     {
-        if (fscanf(file, "%d", &idTerakhir) != 1)
+        int hasil = fscanf(file, "%d", &idTerakhir);
+
+        if (hasil == EOF && feof(file))
         {
             idTerakhir = 0;
+        }
+        else if (hasil != 1)
+        {
+            idTerakhir = -1;
         }
 
         fclose(file);
@@ -245,19 +329,8 @@ void inputNama(char nama[50])
     printf("\nMasukkan nama: ");
     fgets(nama, 50, stdin);
 
-    if (nama[0] == '\n')
+    if (!validasiNama(nama))
     {
-        error("Nama tidak boleh kosong.");
-        inputNama(nama);
-    }
-    else if (nama[0] == ' ')
-    {
-        error("Nama tidak boleh diawali spasi.");
-        inputNama(nama);
-    }
-    else if (strpbrk(nama, "1234567890"))
-    {
-        error("Nama tidak boleh berisi angka.");
         inputNama(nama);
     }
     else
@@ -271,24 +344,8 @@ void inputTelepon(char telepon[15]) // Parameter Input/Output
     printf("\nMasukkan nomor telepon: ");
     fgets(telepon, 15, stdin);
 
-    if (telepon[0] == '\n')
+    if (!validasiTelepon(telepon))
     {
-        error("Nomor telepon tidak boleh kosong.");
-        inputTelepon(telepon);
-    }
-    else if (telepon[0] == ' ')
-    {
-        error("Nomor telepon tidak boleh diawali spasi.");
-        inputTelepon(telepon);
-    }
-    else if (strlen(telepon) < 11 || strlen(telepon) > 13)
-    {
-        error("Jumlah digit nomor telepon tidak sesuai.");
-        inputTelepon(telepon);
-    }
-    else if (strpbrk(telepon, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"))
-    {
-        error("Nomor telepon tidak boleh berisi huruf.");
         inputTelepon(telepon);
     }
     else
@@ -313,9 +370,8 @@ void pilihLayanan(char layanan[13]) // Parameter Output
     scanf("%d", &pilihan);
     getchar();
 
-    if (pilihan < 1 || pilihan > 3)
+    if (!validasiPilihan(pilihan, 3))
     {
-        error("Nomor yang anda masukkan tidak ada dalam opsi.");
         menuPilihLayanan();
         pilihLayanan(layanan);
     }
@@ -337,14 +393,8 @@ void inputBerat(int *berat)
 {
     printf("\nMasukkan berat cucian: ");
 
-    if (scanf("%d", berat) != 1)
-    {
-        error("Berat harus berupa angka.");
-    }
-    else if (*berat <= 0)
-    {
-        error("Berat harus lebih dari 0.");
-    }
+    int hasil = scanf("%d", berat);
+    validasiBerat(hasil, berat);
 }
 
 void biayaAwal(int berat, char layanan[13], int *biayaAwal)
@@ -381,30 +431,112 @@ void biayaFinal(int diskon, int biayaAwal, int *biayaFinal)
 }
 // Modular InputPelanggan Sampai Sini
 
+// Modular Validasi (Nabhan)
+int validasiPilihan(int pilihan, int batas)
+{
+    if (pilihan < 1 || pilihan > batas)
+    {
+        error("Nomor yang anda masukkan tidak ada dalam opsi.");
+        return 0;
+    }
+    else
+    {
+        return 1;
+    }
+}
+
+int validasiNama(char nama[50])
+{
+    if (nama[0] == '\n')
+    {
+        error("Nama tidak boleh kosong.");
+        return 0;
+    }
+    else if (nama[0] == ' ')
+    {
+        error("Nama tidak boleh diawali spasi.");
+        return 0;
+    }
+    else if (strpbrk(nama, "1234567890"))
+    {
+        error("Nama tidak boleh berisi angka.");
+        return 0;
+    }
+    else
+    {
+        return 1;
+    }
+}
+
+int validasiTelepon(char telepon[15])
+{
+    if (telepon[0] == '\n')
+    {
+        error("Nomor telepon tidak boleh kosong.");
+        return 0;
+    }
+    else if (telepon[0] == ' ')
+    {
+        error("Nomor telepon tidak boleh diawali spasi.");
+        return 0;
+    }
+    else if (strpbrk(telepon, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"))
+    {
+        error("Nomor telepon tidak boleh berisi huruf.");
+        return 0;
+    }
+    else if (strlen(telepon) < 11 || strlen(telepon) > 13)
+    {
+        error("Jumlah digit nomor telepon tidak sesuai.");
+        return 0;
+    }
+    else
+    {
+        return 1;
+    }
+}
+
+void validasiBerat(int hasil, int *berat)
+{
+    if (hasil != 1)
+    {
+        error("Berat harus berupa angka.");
+    }
+    else if (*berat <= 0)
+    {
+        error("Berat harus lebih dari 0.");
+    }
+}
+
 void pilihCriwmet()
 {
 }
 
 // ========================================
-// MODUL CETAK DATA (Dari Main)
+// MODUL CETAK DATA (Opsi 2 - Rafael)
 // ========================================
+void tampilkanMenuCetakData()
+{
+    system("cls");
+    printf("========================================\n");
+    printf("        APLIKASI LAUNDRY CRIWMET\n");
+    printf("       ---[ CETAK DATA LAUNDRY ]---\n");
+    printf("========================================\n");
+    printf("1. Tampilkan Semua Transaksi\n");
+    printf("2. Filter Berdasarkan Jenis Layanan\n");
+    printf("3. Tampilkan Ringkasan Rekapitulasi\n");
+    printf("4. Kembali ke Menu Utama\n");
+    printf("========================================\n");
+    printf("Pilih opsi laporan (1-4): ");
+}
+
 void menuCetakData()
 {
     int pilihan = 0;
 
     while (1)
     {
-        system("cls");
-        printf("========================================\n");
-        printf("        APLIKASI LAUNDRY CRIWMET\n");
-        printf("       ---[ CETAK DATA LAUNDRY ]---\n");
-        printf("========================================\n");
-        printf("1. Tampilkan Semua Transaksi\n");
-        printf("2. Filter Berdasarkan Jenis Layanan\n");
-        printf("3. Tampilkan Ringkasan Rekapitulasi\n");
-        printf("4. Kembali ke Menu Utama\n");
-        printf("========================================\n");
-        printf("Pilih opsi laporan (1-4): ");
+        tampilkanMenuCetakData();
 
         if (scanf("%d", &pilihan) != 1)
         {
@@ -426,7 +558,7 @@ void menuCetakData()
         }
         else if (pilihan == 3)
         {
-            getchar();
+            tampilkanRingkasanRekapitulasi();
         }
         else if (pilihan == 4)
         {
@@ -442,6 +574,38 @@ void menuCetakData()
             getchar();
         }
     }
+}
+
+void cetakHeaderLaporan(char subJudul[])
+{
+    int spasi = (100 - (int)strlen(subJudul)) / 2;
+    system("cls");
+    printf("====================================================================================================\n");
+    printf("                                   === LAPORAN LAUNDRY CRIWMET ===                                  \n");
+    printf("%*s%s\n", spasi, "", subJudul);
+    printf("====================================================================================================\n");
+}
+
+void cetakHeaderTabel()
+{
+    printf("| %-6s | %-22s | %-15s | %-14s | %-10s | %-14s |\n",
+           "ID", "Nama Pelanggan", "No. Telepon", "Jenis Layanan", "Berat", "Total Biaya");
+    printf("----------------------------------------------------------------------------------------------------\n");
+}
+
+void cetakSatuBaris(char id[], char nama[], char telp[], char layanan[], char berat[], char biaya[])
+{
+    printf("| %-6.6s | %-22.22s | %-15.15s | %-14.14s | %7s kg | Rp %-11s |\n",
+           id, nama, telp, layanan, berat, biaya);
+}
+
+void cetakRingkasanLaporan(int totalTransaksi, int totalBerat, long long totalPendapatan)
+{
+    printf("----------------------------------------------------------------------------------------------------\n");
+    printf("Total Transaksi     : %d\n", totalTransaksi);
+    printf("Total Berat Laundry : %d kg\n", totalBerat);
+    printf("Total Pendapatan    : Rp %lld\n", totalPendapatan);
+    printf("====================================================================================================\n");
 }
 
 void tampilkanSemuaTransaksi()
@@ -476,13 +640,8 @@ void tampilkanTransaksi(char filterLayanan[])
     {
         sprintf(subJudul, "Filter Jenis Layanan: %s", filterLayanan);
     }
-    int spasi = (100 - (int)strlen(subJudul)) / 2;
 
-    system("cls");
-    printf("====================================================================================================\n");
-    printf("                                   === LAPORAN LAUNDRY CRIWMET ===                                  \n");
-    printf("%*s%s\n", spasi, "", subJudul);
-    printf("====================================================================================================\n");
+    cetakHeaderLaporan(subJudul);
 
     FILE *fp = fopen("data.txt", "r");
     if (fp == NULL)
@@ -495,9 +654,7 @@ void tampilkanTransaksi(char filterLayanan[])
         return;
     }
 
-    printf("| %-6s | %-22s | %-15s | %-14s | %-10s | %-14s |\n",
-           "ID", "Nama Pelanggan", "No. Telepon", "Jenis Layanan", "Berat", "Total Biaya");
-    printf("----------------------------------------------------------------------------------------------------\n");
+    cetakHeaderTabel();
 
     char baris[256];
     int totalTransaksi = 0;
@@ -530,8 +687,7 @@ void tampilkanTransaksi(char filterLayanan[])
                 continue;
             }
 
-            printf("| %-6.6s | %-22.22s | %-15.15s | %-14.14s | %7s kg | Rp %-11s |\n",
-                   id, nama, telp, layanan, beratStr, biayaStr);
+            cetakSatuBaris(id, nama, telp, layanan, beratStr, biayaStr);
             totalTransaksi++;
             totalBerat += atoi(beratStr);
             totalPendapatan += atoll(biayaStr);
@@ -552,18 +708,68 @@ void tampilkanTransaksi(char filterLayanan[])
         }
     }
 
-    printf("----------------------------------------------------------------------------------------------------\n");
-    printf("Total Transaksi     : %d\n", totalTransaksi);
-    printf("Total Berat Laundry : %d kg\n", totalBerat);
-    printf("Total Pendapatan    : Rp %lld\n", totalPendapatan);
-    printf("====================================================================================================\n");
+    cetakRingkasanLaporan(totalTransaksi, totalBerat, totalPendapatan);
+    printf("\nTekan Enter untuk kembali...");
+    getchar();
+    system("cls");
+}
+
+void tampilkanRingkasanRekapitulasi()
+{
+    cetakHeaderLaporan("Ringkasan Rekapitulasi");
+
+    FILE *fp = fopen("data.txt", "r");
+    if (fp == NULL)
+    {
+        printf("  File 'data.txt' belum ada atau tidak dapat dibuka.\n");
+        printf("====================================================================================================\n");
+        printf("\nTekan Enter untuk kembali...");
+        getchar();
+        system("cls");
+        return;
+    }
+
+    char baris[256];
+    int totalTransaksi = 0;
+    int totalBerat = 0;
+    long long totalPendapatan = 0;
+
+    while (fgets(baris, sizeof(baris), fp) != NULL)
+    {
+        size_t len = strlen(baris);
+        while (len > 0 && (baris[len - 1] == '\n' || baris[len - 1] == '\r'))
+        {
+            baris[--len] = '\0';
+        }
+        if (baris[0] == '\0')
+        {
+            continue;
+        }
+
+        char *id = strtok(baris, "|");
+        char *nama = strtok(NULL, "|");
+        char *telp = strtok(NULL, "|");
+        char *layanan = strtok(NULL, "|");
+        char *beratStr = strtok(NULL, "|");
+        char *biayaStr = strtok(NULL, "|");
+
+        if (id && nama && telp && layanan && beratStr && biayaStr)
+        {
+            totalTransaksi++;
+            totalBerat += atoi(beratStr);
+            totalPendapatan += atoll(biayaStr);
+        }
+    }
+
+    fclose(fp);
+    cetakRingkasanLaporan(totalTransaksi, totalBerat, totalPendapatan);
     printf("\nTekan Enter untuk kembali...");
     getchar();
     system("cls");
 }
 
 // ========================================
-// MODUL KELOLA MEMBER (Tambahan Arsya)
+// MODUL KELOLA MEMBER (Opsi 4 - Arsya)
 // ========================================
 void menuKelolaMember()
 {
