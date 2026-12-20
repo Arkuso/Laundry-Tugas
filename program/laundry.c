@@ -13,6 +13,10 @@ void pilihMenu();
 
 void menuInputTransaksi();
 
+int jumlahInputTransaksi();
+
+void pengulanganInputTransaksi(int jumlahInput);
+
 void tipePelanggan();
 
 void pilihTipePelanggan();
@@ -86,6 +90,7 @@ void menuUtama()
 
 void keluarProgram()
 {
+    system("cls");
     printf("\nSampai Jumpa Lagi! :D");
     exit(1);
 }
@@ -127,8 +132,32 @@ void pilihMenu()
 
 void menuInputTransaksi()
 {
-    tipePelanggan();
-    pilihTipePelanggan();
+    int jumlahInput = jumlahInputTransaksi();
+    pengulanganInputTransaksi(jumlahInput);
+}
+
+int jumlahInputTransaksi()
+{
+    int jumlahInput = 0;
+
+    system("cls");
+    printf("Berapa transaksi yang ingin diinput?\n");
+
+    scanf("%d", &jumlahInput);
+
+    return jumlahInput;
+}
+
+void pengulanganInputTransaksi(int jumlahInput)
+{
+    int i = 0;
+    
+    while (i < jumlahInput)
+    {
+        tipePelanggan();
+        pilihTipePelanggan();
+        i++;
+    }
 }
 
 void tipePelanggan()
@@ -221,10 +250,15 @@ int ambilID()
 
     if (file != NULL)
     {
-        if (fscanf(file, "%d", &idTerakhir) != 1)
+        int hasil = fscanf(file, "%d", &idTerakhir);
+
+        if (hasil == EOF && feof(file))
         {
-            fclose(file);
-            return -1;
+            idTerakhir = 0;
+        }
+        else if (hasil != 1)
+        {
+            idTerakhir = -1;
         }
 
         fclose(file);
