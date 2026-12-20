@@ -4,61 +4,41 @@
 #include <ctype.h>
 
 void menuUtama(); // Tampilkan Menu Utama
-
-void keluarProgram();// Tampilkan pesan error untuk opsi
-
+void keluarProgram();
 void error(char pesan[]);
-
 void pilihMenu();
-
 void menuInputTransaksi();
-
 void tipePelanggan();
-
 void pilihTipePelanggan();
-
 void inputPelangganCriwmet();
-
 void inputPelanggan();
-
 int ambilID();
-
 void buatID(char id[5]);
-
 void tulisUlangID(int idTerakhir);
-
 void pilihCriwmet();
-
 void inputNama(char nama[50]);
-
 void inputTelepon(char telepon[15]);
-
 void menuPilihLayanan();
-
 void pilihLayanan(char layanan[13]);
-
 void inputBerat(int *berat);
-
 void cekDiskon(int berat, int *diskon);
-
 void biayaAwal(int berat, char layanan[13], int *biayaAwal);
-
 void biayaFinal(int diskon, int biayaAwal, int *biayaFinal);
 
+// Prototipe Cetak Data (dari main)
+void menuCetakData();
+void tampilkanSemuaTransaksi();
+void filterJenisLayanan();
+void tampilkanTransaksi(char filterLayanan[]);
+
+// Prototipe Kelola Member (tambahan Arsya)
 void menuKelolaMember();
-
 int ambilIDMember();
-
 void buatIDMember(char id[5]);
-
 void tulisUlangIDMember(int idTerakhir);
-
 void tambahMember();
-
 void tampilkanMember();
-
 void editMember();
-
 void hapusMember();
 
 int main()
@@ -125,8 +105,6 @@ void pilihMenu()
     {
         keluarProgram();
     }
-
-    return pilihan;
 }
 
 void menuInputTransaksi()
@@ -277,6 +255,11 @@ void inputNama(char nama[50])
         error("Nama tidak boleh diawali spasi.");
         inputNama(nama);
     }
+    else if (strpbrk(nama, "1234567890"))
+    {
+        error("Nama tidak boleh berisi angka.");
+        inputNama(nama);
+    }
     else
     {
         nama[strcspn(nama, "\n")] = '\0';
@@ -298,6 +281,17 @@ void inputTelepon(char telepon[15]) // Parameter Input/Output
         error("Nomor telepon tidak boleh diawali spasi.");
         inputTelepon(telepon);
     }
+    else if (strlen(telepon) < 11 || strlen(telepon) > 13)
+    {
+        error("Jumlah digit nomor telepon tidak sesuai.");
+        inputTelepon(telepon);
+    }
+    else if (strpbrk(telepon, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"))
+    {
+        error("Nomor telepon tidak boleh berisi huruf.");
+        inputTelepon(telepon);
+    }
+    else
     {
         telepon[strcspn(telepon, "\n")] = '\0';
     }
@@ -306,9 +300,9 @@ void inputTelepon(char telepon[15]) // Parameter Input/Output
 void menuPilihLayanan()
 {
     printf("\nJenis Layanan:\n");
-    printf("1. Cuci Kering\n");
-    printf("2. Cuci Setrika\n");
-    printf("3. Express\n");
+    printf("1. Cuci Kering (Rp 5.000/kg)\n");
+    printf("2. Cuci Setrika (Rp 7.000/kg)\n");
+    printf("3. Express (Rp 10.000/kg)\n");
     printf("\nPilih menu (1-3): ");
 }
 
@@ -391,6 +385,186 @@ void pilihCriwmet()
 {
 }
 
+// ========================================
+// MODUL CETAK DATA (Dari Main)
+// ========================================
+void menuCetakData()
+{
+    int pilihan = 0;
+
+    while (1)
+    {
+        system("cls");
+        printf("========================================\n");
+        printf("        APLIKASI LAUNDRY CRIWMET\n");
+        printf("       ---[ CETAK DATA LAUNDRY ]---\n");
+        printf("========================================\n");
+        printf("1. Tampilkan Semua Transaksi\n");
+        printf("2. Filter Berdasarkan Jenis Layanan\n");
+        printf("3. Tampilkan Ringkasan Rekapitulasi\n");
+        printf("4. Kembali ke Menu Utama\n");
+        printf("========================================\n");
+        printf("Pilih opsi laporan (1-4): ");
+
+        if (scanf("%d", &pilihan) != 1)
+        {
+            while (getchar() != '\n');
+            error("Nomor yang anda masukkan tidak ada dalam opsi.");
+            printf("Tekan Enter untuk melanjutkan...");
+            getchar();
+            continue;
+        }
+        getchar();
+
+        if (pilihan == 1)
+        {
+            tampilkanSemuaTransaksi();
+        }
+        else if (pilihan == 2)
+        {
+            filterJenisLayanan();
+        }
+        else if (pilihan == 3)
+        {
+            getchar();
+        }
+        else if (pilihan == 4)
+        {
+            system("cls");
+            menuUtama();
+            pilihMenu();
+            return;
+        }
+        else
+        {
+            error("Nomor yang anda masukkan tidak ada dalam opsi.");
+            printf("Tekan Enter untuk melanjutkan...");
+            getchar();
+        }
+    }
+}
+
+void tampilkanSemuaTransaksi()
+{
+    tampilkanTransaksi("");
+}
+
+void filterJenisLayanan()
+{
+    system("cls");
+    printf("========================================\n");
+    printf("        APLIKASI LAUNDRY CRIWMET\n");
+    printf("     ---[ FILTER JENIS LAYANAN ]---\n");
+    printf("========================================\n");
+    menuPilihLayanan();
+
+    char layanan[13];
+    pilihLayanan(layanan);
+
+    tampilkanTransaksi(layanan);
+}
+
+// filterLayanan kosong ("") berarti tampilkan semua transaksi
+void tampilkanTransaksi(char filterLayanan[])
+{
+    char subJudul[60];
+    if (filterLayanan[0] == '\0')
+    {
+        strcpy(subJudul, "Semua Transaksi");
+    }
+    else
+    {
+        sprintf(subJudul, "Filter Jenis Layanan: %s", filterLayanan);
+    }
+    int spasi = (100 - (int)strlen(subJudul)) / 2;
+
+    system("cls");
+    printf("====================================================================================================\n");
+    printf("                                   === LAPORAN LAUNDRY CRIWMET ===                                  \n");
+    printf("%*s%s\n", spasi, "", subJudul);
+    printf("====================================================================================================\n");
+
+    FILE *fp = fopen("data.txt", "r");
+    if (fp == NULL)
+    {
+        printf("  File 'data.txt' belum ada atau tidak dapat dibuka.\n");
+        printf("====================================================================================================\n");
+        printf("\nTekan Enter untuk kembali...");
+        getchar();
+        system("cls");
+        return;
+    }
+
+    printf("| %-6s | %-22s | %-15s | %-14s | %-10s | %-14s |\n",
+           "ID", "Nama Pelanggan", "No. Telepon", "Jenis Layanan", "Berat", "Total Biaya");
+    printf("----------------------------------------------------------------------------------------------------\n");
+
+    char baris[256];
+    int totalTransaksi = 0;
+    int totalBerat = 0;
+    long long totalPendapatan = 0;
+
+    while (fgets(baris, sizeof(baris), fp) != NULL)
+    {
+        size_t len = strlen(baris);
+        while (len > 0 && (baris[len - 1] == '\n' || baris[len - 1] == '\r'))
+        {
+            baris[--len] = '\0';
+        }
+        if (baris[0] == '\0')
+        {
+            continue;
+        }
+
+        char *id = strtok(baris, "|");
+        char *nama = strtok(NULL, "|");
+        char *telp = strtok(NULL, "|");
+        char *layanan = strtok(NULL, "|");
+        char *beratStr = strtok(NULL, "|");
+        char *biayaStr = strtok(NULL, "|");
+
+        if (id && nama && telp && layanan && beratStr && biayaStr)
+        {
+            if (filterLayanan[0] != '\0' && strcmp(layanan, filterLayanan) != 0)
+            {
+                continue;
+            }
+
+            printf("| %-6.6s | %-22.22s | %-15.15s | %-14.14s | %7s kg | Rp %-11s |\n",
+                   id, nama, telp, layanan, beratStr, biayaStr);
+            totalTransaksi++;
+            totalBerat += atoi(beratStr);
+            totalPendapatan += atoll(biayaStr);
+        }
+    }
+
+    fclose(fp);
+
+    if (totalTransaksi == 0)
+    {
+        if (filterLayanan[0] == '\0')
+        {
+            printf("  Belum ada data transaksi.\n");
+        }
+        else
+        {
+            printf("  Belum ada transaksi dengan layanan %s.\n", filterLayanan);
+        }
+    }
+
+    printf("----------------------------------------------------------------------------------------------------\n");
+    printf("Total Transaksi     : %d\n", totalTransaksi);
+    printf("Total Berat Laundry : %d kg\n", totalBerat);
+    printf("Total Pendapatan    : Rp %lld\n", totalPendapatan);
+    printf("====================================================================================================\n");
+    printf("\nTekan Enter untuk kembali...");
+    getchar();
+    system("cls");
+}
+
+// ========================================
+// MODUL KELOLA MEMBER (Tambahan Arsya)
+// ========================================
 void menuKelolaMember()
 {
     int pilihan = 0;
@@ -413,7 +587,7 @@ void menuKelolaMember()
         if (scanf("%d", &pilihan) != 1)
         {
             while (getchar() != '\n');
-            errorOpsi();
+            error("Nomor yang anda masukkan tidak ada dalam opsi.");
             printf("Tekan Enter untuk melanjutkan...");
             getchar();
             continue;
@@ -443,7 +617,7 @@ void menuKelolaMember()
         }
         else
         {
-            errorOpsi();
+            error("Nomor yang anda masukkan tidak ada dalam opsi.");
             printf("Tekan Enter untuk melanjutkan...");
             getchar();
         }
