@@ -45,6 +45,14 @@ void biayaAwal(int berat, char layanan[13], int *biayaAwal);
 
 void biayaFinal(int diskon, int biayaAwal, int *biayaFinal);
 
+int validasiPilihan(int pilihan, int batas);
+
+int validasiNama(char nama[50]);
+
+int validasiTelepon(char telepon[15]);
+
+void validasiBerat(int hasil, int *berat);
+
 void menuCetakData();
 
 void tampilkanSemuaTransaksi();
@@ -93,9 +101,9 @@ void pilihMenu()
 
     scanf("%d", &pilihan);
 
-    if (pilihan < 1 || pilihan > 5)
+    if (!validasiPilihan(pilihan, 5))
     {
-        error("Nomor yang anda masukkan tidak ada dalam opsi.");
+        return;
     }
     else if (pilihan == 1)
     {
@@ -145,9 +153,9 @@ void pilihTipePelanggan()
     scanf("%d", &pilihan);
     getchar();
 
-    if (pilihan < 1 || pilihan > 3)
+    if (!validasiPilihan(pilihan, 3))
     {
-        error("Nomor yang anda masukkan tidak ada dalam opsi.");
+        return;
     }
     else if (pilihan == 1)
     {
@@ -259,19 +267,8 @@ void inputNama(char nama[50])
     printf("\nMasukkan nama: ");
     fgets(nama, 50, stdin);
 
-    if (nama[0] == '\n')
+    if (!validasiNama(nama))
     {
-        error("Nama tidak boleh kosong.");
-        inputNama(nama);
-    }
-    else if (nama[0] == ' ')
-    {
-        error("Nama tidak boleh diawali spasi.");
-        inputNama(nama);
-    }
-    else if (strpbrk(nama, "1234567890")) 
-    {
-        error("Nama tidak boleh berisi angka.");
         inputNama(nama);
     }
     else
@@ -285,23 +282,8 @@ void inputTelepon(char telepon[15]) // Parameter Input/Output
     printf("\nMasukkan nomor telepon: ");
     fgets(telepon, 15, stdin);
 
-    if (telepon[0] == '\n')
+    if (!validasiTelepon(telepon))
     {
-        error("Nomor telepon tidak boleh kosong.");
-        inputTelepon(telepon);
-    }
-    else if (telepon[0] == ' ')
-    {
-        error("Nomor telepon tidak boleh diawali spasi.");
-        inputTelepon(telepon);
-    }
-    else if (strpbrk(telepon, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")) 
-    {
-        error("Nomor telepon tidak boleh berisi huruf.");
-        inputTelepon(telepon);
-    }
-    else if (strlen(telepon) < 11 || strlen(telepon) > 13) {
-        error("Jumlah digit nomor telepon tidak sesuai.");
         inputTelepon(telepon);
     }
     else
@@ -326,9 +308,8 @@ void pilihLayanan(char layanan[13]) // Parameter Output
     scanf("%d", &pilihan);
     getchar();
 
-    if (pilihan < 1 || pilihan > 3)
+    if (!validasiPilihan(pilihan, 3))
     {
-        error("Nomor yang anda masukkan tidak ada dalam opsi.");
         menuPilihLayanan();
         pilihLayanan(layanan);
     }
@@ -350,14 +331,8 @@ void inputBerat(int *berat)
 {
     printf("\nMasukkan berat cucian: ");
 
-    if (scanf("%d", berat) != 1)
-    {
-        error("Berat harus berupa angka.");
-    }
-    else if (*berat <= 0)
-    {
-        error("Berat harus lebih dari 0.");
-    }
+    int hasil = scanf("%d", berat);
+    validasiBerat(hasil, berat);
 }
 
 void biayaAwal(int berat, char layanan[13], int *biayaAwal)
@@ -393,6 +368,85 @@ void biayaFinal(int diskon, int biayaAwal, int *biayaFinal)
     *biayaFinal = biayaAwal - (biayaAwal * diskon / 100);
 }
 // Modular InputPelanggan Sampai Sini
+
+
+// Modular Validasi
+int validasiPilihan(int pilihan, int batas)
+{
+    if (pilihan < 1 || pilihan > batas)
+    {
+        error("Nomor yang anda masukkan tidak ada dalam opsi.");
+        return 0;
+    }
+    else
+    {
+        return 1;
+    }
+}
+
+int validasiNama(char nama[50])
+{
+    if (nama[0] == '\n')
+    {
+        error("Nama tidak boleh kosong.");
+        return 0;
+    }
+    else if (nama[0] == ' ')
+    {
+        error("Nama tidak boleh diawali spasi.");
+        return 0;
+    }
+    else if (strpbrk(nama, "1234567890")) 
+    {
+        error("Nama tidak boleh berisi angka.");
+        return 0;
+    }
+    else
+    {
+        return 1;
+    }
+}
+
+int validasiTelepon(char telepon[15])
+{
+    if (telepon[0] == '\n')
+    {
+        error("Nomor telepon tidak boleh kosong.");
+        return 0;
+    }
+    else if (telepon[0] == ' ')
+    {
+        error("Nomor telepon tidak boleh diawali spasi.");
+        return 0;
+    }
+    else if (strpbrk(telepon, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")) 
+    {
+        error("Nomor telepon tidak boleh berisi huruf.");
+        return 0;
+    }
+    else if (strlen(telepon) < 11 || strlen(telepon) > 13) {
+        error("Jumlah digit nomor telepon tidak sesuai.");
+        return 0;
+    }
+    else
+    {
+        return 1;
+    }
+}
+
+void validasiBerat(int hasil, int *berat)
+{
+    if (hasil != 1)
+    {
+        error("Berat harus berupa angka.");
+    }
+    else if (*berat <= 0)
+    {
+        error("Berat harus lebih dari 0.");
+    }
+}
+
+
 
 
 
