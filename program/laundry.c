@@ -1,4 +1,4 @@
-#include <stdio.h>
+﻿#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -45,15 +45,24 @@ void biayaAwal(int berat, char layanan[13], int *biayaAwal);
 
 void biayaFinal(int diskon, int biayaAwal, int *biayaFinal);
 
+void tampilkanMenuCetakData();
+
 void menuCetakData();
+
+void cetakHeaderLaporan(char subJudul[]);
+
+void cetakHeaderTabel();
+
+void cetakSatuBaris(char id[], char nama[], char telp[], char layanan[], char berat[], char biaya[]);
+
+void cetakRingkasanLaporan(int totalTransaksi, int totalBerat, long long totalPendapatan);
 
 void tampilkanSemuaTransaksi();
 
 void filterJenisLayanan();
 
 void tampilkanTransaksi(char filterLayanan[]);
-
-
+void tampilkanRingkasanRekapitulasi();
 int main()
 {
     menuUtama();
@@ -92,6 +101,7 @@ void pilihMenu()
     int pilihan;
 
     scanf("%d", &pilihan);
+    getchar();
 
     if (pilihan < 1 || pilihan > 5)
     {
@@ -392,23 +402,28 @@ void pilihCriwmet()
 {
 }
 
+void tampilkanMenuCetakData()
+{
+    system("cls");
+    printf("========================================\n");
+    printf("        APLIKASI LAUNDRY CRIWMET\n");
+    printf("       ---[ CETAK DATA LAUNDRY ]---\n");
+    printf("========================================\n");
+    printf("1. Tampilkan Semua Transaksi\n");
+    printf("2. Filter Berdasarkan Jenis Layanan\n");
+    printf("3. Tampilkan Ringkasan Rekapitulasi\n");
+    printf("4. Kembali ke Menu Utama\n");
+    printf("========================================\n");
+    printf("Pilih opsi laporan (1-4): ");
+}
+
 void menuCetakData()
 {
     int pilihan = 0;
 
     while (1)
     {
-        system("cls");
-        printf("========================================\n");
-        printf("        APLIKASI LAUNDRY CRIWMET\n");
-        printf("       ---[ CETAK DATA LAUNDRY ]---\n");
-        printf("========================================\n");
-        printf("1. Tampilkan Semua Transaksi\n");
-        printf("2. Filter Berdasarkan Jenis Layanan\n");
-        printf("3. Tampilkan Ringkasan Rekapitulasi\n");
-        printf("4. Kembali ke Menu Utama\n");
-        printf("========================================\n");
-        printf("Pilih opsi laporan (1-4): ");
+        tampilkanMenuCetakData();
 
         if (scanf("%d", &pilihan) != 1)
         {
@@ -430,7 +445,7 @@ void menuCetakData()
         }
         else if (pilihan == 3)
         {
-            getchar();
+            tampilkanRingkasanRekapitulasi();
         }
         else if (pilihan == 4)
         {
@@ -446,6 +461,38 @@ void menuCetakData()
             getchar();
         }
     }
+}
+
+void cetakHeaderLaporan(char subJudul[])
+{
+    int spasi = (100 - (int)strlen(subJudul)) / 2;
+    system("cls");
+    printf("====================================================================================================\n");
+    printf("                                   === LAPORAN LAUNDRY CRIWMET ===                                  \n");
+    printf("%*s%s\n", spasi, "", subJudul);
+    printf("====================================================================================================\n");
+}
+
+void cetakHeaderTabel()
+{
+    printf("| %-6s | %-22s | %-15s | %-14s | %-10s | %-14s |\n",
+           "ID", "Nama Pelanggan", "No. Telepon", "Jenis Layanan", "Berat", "Total Biaya");
+    printf("----------------------------------------------------------------------------------------------------\n");
+}
+
+void cetakSatuBaris(char id[], char nama[], char telp[], char layanan[], char berat[], char biaya[])
+{
+    printf("| %-6.6s | %-22.22s | %-15.15s | %-14.14s | %7s kg | Rp %-11s |\n",
+           id, nama, telp, layanan, berat, biaya);
+}
+
+void cetakRingkasanLaporan(int totalTransaksi, int totalBerat, long long totalPendapatan)
+{
+    printf("----------------------------------------------------------------------------------------------------\n");
+    printf("Total Transaksi     : %d\n", totalTransaksi);
+    printf("Total Berat Laundry : %d kg\n", totalBerat);
+    printf("Total Pendapatan    : Rp %lld\n", totalPendapatan);
+    printf("====================================================================================================\n");
 }
 
 void tampilkanSemuaTransaksi()
@@ -480,13 +527,8 @@ void tampilkanTransaksi(char filterLayanan[])
     {
         sprintf(subJudul, "Filter Jenis Layanan: %s", filterLayanan);
     }
-    int spasi = (100 - (int)strlen(subJudul)) / 2;
 
-    system("cls");
-    printf("====================================================================================================\n");
-    printf("                                   === LAPORAN LAUNDRY CRIWMET ===                                  \n");
-    printf("%*s%s\n", spasi, "", subJudul);
-    printf("====================================================================================================\n");
+    cetakHeaderLaporan(subJudul);
 
     FILE *fp = fopen("data.txt", "r");
     if (fp == NULL)
@@ -499,9 +541,7 @@ void tampilkanTransaksi(char filterLayanan[])
         return;
     }
 
-    printf("| %-6s | %-22s | %-15s | %-14s | %-10s | %-14s |\n",
-           "ID", "Nama Pelanggan", "No. Telepon", "Jenis Layanan", "Berat", "Total Biaya");
-    printf("----------------------------------------------------------------------------------------------------\n");
+    cetakHeaderTabel();
 
     char baris[256];
     int totalTransaksi = 0;
@@ -534,8 +574,7 @@ void tampilkanTransaksi(char filterLayanan[])
                 continue;
             }
 
-            printf("| %-6.6s | %-22.22s | %-15.15s | %-14.14s | %7s kg | Rp %-11s |\n",
-                   id, nama, telp, layanan, beratStr, biayaStr);
+            cetakSatuBaris(id, nama, telp, layanan, beratStr, biayaStr);
             totalTransaksi++;
             totalBerat += atoi(beratStr);
             totalPendapatan += atoll(biayaStr);
@@ -556,11 +595,60 @@ void tampilkanTransaksi(char filterLayanan[])
         }
     }
 
-    printf("----------------------------------------------------------------------------------------------------\n");
-    printf("Total Transaksi     : %d\n", totalTransaksi);
-    printf("Total Berat Laundry : %d kg\n", totalBerat);
-    printf("Total Pendapatan    : Rp %lld\n", totalPendapatan);
-    printf("====================================================================================================\n");
+    cetakRingkasanLaporan(totalTransaksi, totalBerat, totalPendapatan);
+    printf("\nTekan Enter untuk kembali...");
+    getchar();
+    system("cls");
+}
+void tampilkanRingkasanRekapitulasi()
+{
+    cetakHeaderLaporan("Ringkasan Rekapitulasi");
+
+    FILE *fp = fopen("data.txt", "r");
+    if (fp == NULL)
+    {
+        printf("  File 'data.txt' belum ada atau tidak dapat dibuka.\n");
+        printf("====================================================================================================\n");
+        printf("\nTekan Enter untuk kembali...");
+        getchar();
+        system("cls");
+        return;
+    }
+
+    char baris[256];
+    int totalTransaksi = 0;
+    int totalBerat = 0;
+    long long totalPendapatan = 0;
+
+    while (fgets(baris, sizeof(baris), fp) != NULL)
+    {
+        size_t len = strlen(baris);
+        while (len > 0 && (baris[len - 1] == '\n' || baris[len - 1] == '\r'))
+        {
+            baris[--len] = '\0';
+        }
+        if (baris[0] == '\0')
+        {
+            continue;
+        }
+
+        char *id = strtok(baris, "|");
+        char *nama = strtok(NULL, "|");
+        char *telp = strtok(NULL, "|");
+        char *layanan = strtok(NULL, "|");
+        char *beratStr = strtok(NULL, "|");
+        char *biayaStr = strtok(NULL, "|");
+
+        if (id && nama && telp && layanan && beratStr && biayaStr)
+        {
+            totalTransaksi++;
+            totalBerat += atoi(beratStr);
+            totalPendapatan += atoll(biayaStr);
+        }
+    }
+
+    fclose(fp);
+    cetakRingkasanLaporan(totalTransaksi, totalBerat, totalPendapatan);
     printf("\nTekan Enter untuk kembali...");
     getchar();
     system("cls");
