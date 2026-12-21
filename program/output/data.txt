@@ -1,3 +1,7 @@
+<<<<<<< HEAD
 L001|Nabhan Alzam Faturohman|08111297788|Express|6|54000
 L002|Nabhan|08111296767|Cuci Setrika|1|7000
 L003|Arsya Manik|0821721932|Express|6|54000
+=======
+
+>>>>>>> main
