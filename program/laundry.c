@@ -40,7 +40,7 @@ int inputPelangganMember();
 
 int pilihMember(char idMember[5]);
 
-int getNamaMember(char idMember[5], char nama[50]);
+int getNamaMember(char idMember[5], char nama[61]);
 
 int getTeleponMember(char idMember[5], char telepon[14]);
 
@@ -60,7 +60,7 @@ int tampilanPilihMember(char idMember[5]);
 
 int validasiKetersediaanMember();
 
-void inputNama(char nama[50]);
+void inputNama(char nama[61]);
 
 void inputTelepon(char telepon[14]);
 
@@ -83,7 +83,7 @@ int simpanTransaksi(transaksi data, char tanggal[11]);
 // Validasi (Nabhan)
 int validasiPilihan(int pilihan, int batas);
 
-int validasiNama(char nama[50]);
+int validasiNama(char nama[61]);
 
 int validasiTelepon(char telepon[14]);
 
@@ -114,9 +114,9 @@ void tampilkanRingkasanRekapitulasi();
 
 void keHurufKecil(char asal[], char hasil[]);
 
-void inputKataKunci(char kataKunci[50]);
+void inputKataKunci(char kataKunci[61]);
 
-void prosesCariTransaksi(char kataKunci[50]);
+void prosesCariTransaksi(char kataKunci[61]);
 
 void cariTransaksiBerdasarkanNama();
 
@@ -127,9 +127,7 @@ void menuKelolaMember();
 int ambilIDMember();
 
 void buatIDMember(char id[5]);
-
-void tulisUlangIDMember(int idTerakhir);
-
+int tulisUlangIDMember(int idTerakhir);
 void tambahMember();
 
 void tampilkanMember(int jeda);
@@ -444,7 +442,7 @@ int inputPelangganMember()
     return 1;
 }
 
-int getNamaMember(char idMember[5], char nama[50])
+int getNamaMember(char idMember[5], char nama[61])
 {
     FILE *file = fopen("member.txt", "r");
 
@@ -465,6 +463,13 @@ int getNamaMember(char idMember[5], char nama[50])
 
         if (id && namaMember && strcmp(id, idMember) == 0)
         {
+            if (strlen(namaMember) > 60)
+            {
+                fclose(file);
+                error("Nama member melebihi 60 karakter.");
+                return 0;
+            }
+
             strcpy(nama, namaMember);
             fclose(file);
             return 1;
@@ -1284,15 +1289,15 @@ void tampilkanRingkasanRekapitulasi()
 void keHurufKecil(char asal[], char hasil[])
 {
     int i = 0;
-    while (asal[i] != '\0')
+    while (asal[i] != '\0' && i < 60)
     {
-        hasil[i] = tolower(asal[i]);
+        hasil[i] = tolower((unsigned char)asal[i]);
         i++;
     }
     hasil[i] = '\0';
 }
 
-void inputKataKunci(char kataKunci[50])
+void inputKataKunci(char kataKunci[61])
 {
     while (1)
     {
@@ -1302,7 +1307,7 @@ void inputKataKunci(char kataKunci[50])
         printf("    ---[ CARI TRANSAKSI PELANGGAN ]---\n");
         printf("========================================\n");
         printf("Masukkan nama pelanggan yang dicari: ");
-        fgets(kataKunci, 50, stdin);
+        fgets(kataKunci, 61, stdin);
 
         if (strchr(kataKunci, '\n') == NULL)
         {
@@ -1330,7 +1335,7 @@ void inputKataKunci(char kataKunci[50])
     }
 }
 
-void prosesCariTransaksi(char kataKunci[50])
+void prosesCariTransaksi(char kataKunci[61])
 {
     char subJudul[80];
     sprintf(subJudul, "Hasil Pencarian: %s", kataKunci);
@@ -1348,7 +1353,7 @@ void prosesCariTransaksi(char kataKunci[50])
 
     cetakHeaderTabel();
 
-    char kataKunciKecil[50];
+    char kataKunciKecil[61];
     keHurufKecil(kataKunci, kataKunciKecil);
 
     char baris[256];
@@ -1377,7 +1382,7 @@ void prosesCariTransaksi(char kataKunci[50])
 
         if (id && nama && telp && layanan && beratStr && biayaStr)
         {
-            char namaKecil[50];
+            char namaKecil[61];
             keHurufKecil(nama, namaKecil);
 
             if (strstr(namaKecil, kataKunciKecil) != NULL)
@@ -1402,7 +1407,7 @@ void prosesCariTransaksi(char kataKunci[50])
 
 void cariTransaksiBerdasarkanNama()
 {
-    char kataKunci[50];
+    char kataKunci[61];
     inputKataKunci(kataKunci);
     prosesCariTransaksi(kataKunci);
 }
@@ -1519,10 +1524,17 @@ int ambilIDMember()
 
     if (file != NULL)
     {
-        if (fscanf(file, "%d", &idTerakhir) != 1)
+        int hasil = fscanf(file, "%d", &idTerakhir);
+
+        if (hasil == EOF && feof(file))
         {
             idTerakhir = 0;
         }
+        else if (hasil != 1)
+        {
+            idTerakhir = -1;
+        }
+
         fclose(file);
     }
 
@@ -1535,25 +1547,39 @@ void buatIDMember(char id[5])
 
     if (idTerakhir < 0 || idTerakhir >= 999)
     {
+        id[0] = '\0';
         return;
     }
 
     idTerakhir++;
+
+    if (!tulisUlangIDMember(idTerakhir))
+    {
+        id[0] = '\0';
+        return;
+    }
+
     sprintf(id, "M%03d", idTerakhir);
-    tulisUlangIDMember(idTerakhir);
 }
 
-void tulisUlangIDMember(int idTerakhir)
+int tulisUlangIDMember(int idTerakhir)
 {
     FILE *file = fopen("lastMemberID.txt", "w");
 
     if (file == NULL)
     {
-        return;
+        return 0;
     }
 
-    fprintf(file, "%d", idTerakhir);
-    fclose(file);
+    int hasil = fprintf(file, "%d", idTerakhir);
+    int tutup = fclose(file);
+
+    if (hasil < 0 || tutup != 0)
+    {
+        return 0;
+    }
+
+    return 1;
 }
 
 void tambahMember()
@@ -1563,10 +1589,10 @@ void tambahMember()
     printf("         DAFTAR MEMBER BARU\n");
     printf("========================================\n");
 
-    char nama[50];
+    char nama[61];
     inputNama(nama);
 
-    char telepon[15];
+    char telepon[14];
     inputTelepon(telepon);
 
     char tier[20];
@@ -1576,6 +1602,14 @@ void tambahMember()
     char id[5] = "";
     buatIDMember(id);
 
+    if (id[0] == '\0')
+    {
+        error("ID member tidak dapat dibuat.");
+        printf("\nTekan Enter untuk kembali...");
+        getchar();
+        return;
+    }
+
     FILE *file = fopen("member.txt", "a");
     if (file == NULL)
     {
@@ -1583,10 +1617,18 @@ void tambahMember()
     }
     else
     {
-        fprintf(file, "%s|%s|%s|%s\n", id, nama, telepon, tier);
-        fclose(file);
-        printf("\nMember berhasil didaftarkan!\n");
-        printf("ID: %s | Tier: %s\n", id, tier);
+        int hasil = fprintf(file, "%s|%s|%s|%s\n", id, nama, telepon, tier);
+        int tutup = fclose(file);
+
+        if (hasil < 0 || tutup != 0)
+        {
+            error("Data member gagal disimpan.");
+        }
+        else
+        {
+            printf("\nMember berhasil didaftarkan!\n");
+            printf("ID: %s | Tier: %s\n", id, tier);
+        }
     }
 
     printf("\nTekan Enter untuk kembali...");
@@ -1699,6 +1741,7 @@ void editMember()
 
     char baris[256];
     int ditemukan = 0;
+    int gagalTulis = 0;
 
     while (fgets(baris, sizeof(baris), file) != NULL)
     {
@@ -1717,32 +1760,63 @@ void editMember()
             printf("\nData lama: %s | %s | %s\n", nama, telp, tier);
             printf("Masukkan data baru:\n");
 
-            char namaBaru[50];
+            char namaBaru[61];
             inputNama(namaBaru);
 
-            char teleponBaru[15];
+            char teleponBaru[14];
             inputTelepon(teleponBaru);
 
             char tierBaru[20];
             menuPilihTier();
             pilihTier(tierBaru);
 
-            fprintf(temp, "%s|%s|%s|%s\n", id, namaBaru, teleponBaru, tierBaru);
+            if (fprintf(temp, "%s|%s|%s|%s\n", id, namaBaru, teleponBaru, tierBaru) < 0)
+            {
+                gagalTulis = 1;
+                break;
+            }
         }
         else
         {
-            fputs(salinan, temp);
+            if (fputs(salinan, temp) == EOF)
+            {
+                gagalTulis = 1;
+                break;
+            }
         }
     }
 
     fclose(file);
-    fclose(temp);
-
-    if (ditemukan)
+    if (fclose(temp) != 0)
     {
-        remove("member.txt");
-        rename("temp.txt", "member.txt");
-        printf("\nData member %s berhasil diperbarui.\n", cariID);
+        gagalTulis = 1;
+    }
+
+    if (gagalTulis)
+    {
+        remove("temp.txt");
+        error("Gagal menulis data member ke file sementara.");
+    }
+    else if (ditemukan)
+    {
+        remove("member.bak");
+
+        if (rename("member.txt", "member.bak") != 0)
+        {
+            remove("temp.txt");
+            error("Gagal mencadangkan file member.txt.");
+        }
+        else if (rename("temp.txt", "member.txt") != 0)
+        {
+            rename("member.bak", "member.txt");
+            remove("temp.txt");
+            error("Gagal memperbarui file member.txt.");
+        }
+        else
+        {
+            remove("member.bak");
+            printf("\nData member %s berhasil diperbarui.\n", cariID);
+        }
     }
     else
     {
@@ -1792,6 +1866,7 @@ void hapusMember()
 
     char baris[256];
     int ditemukan = 0;
+    int gagalTulis = 0;
 
     while (fgets(baris, sizeof(baris), file) != NULL)
     {
@@ -1807,17 +1882,44 @@ void hapusMember()
             continue;
         }
 
-        fputs(salinan, temp);
+        if (fputs(salinan, temp) == EOF)
+        {
+            gagalTulis = 1;
+            break;
+        }
     }
 
     fclose(file);
-    fclose(temp);
-
-    if (ditemukan)
+    if (fclose(temp) != 0)
     {
-        remove("member.txt");
-        rename("temp.txt", "member.txt");
-        printf("\nMember %s berhasil dihapus.\n", cariID);
+        gagalTulis = 1;
+    }
+
+    if (gagalTulis)
+    {
+        remove("temp.txt");
+        error("Gagal menulis data member ke file sementara.");
+    }
+    else if (ditemukan)
+    {
+        remove("member.bak");
+
+        if (rename("member.txt", "member.bak") != 0)
+        {
+            remove("temp.txt");
+            error("Gagal mencadangkan file member.txt.");
+        }
+        else if (rename("temp.txt", "member.txt") != 0)
+        {
+            rename("member.bak", "member.txt");
+            remove("temp.txt");
+            error("Gagal memperbarui file member.txt.");
+        }
+        else
+        {
+            remove("member.bak");
+            printf("\nMember %s berhasil dihapus.\n", cariID);
+        }
     }
     else
     {
