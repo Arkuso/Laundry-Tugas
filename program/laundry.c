@@ -64,12 +64,19 @@ void cariTransaksiBerdasarkanNama();
 
 // Kelola Member (Arsya)
 void menuKelolaMember();
+
 int ambilIDMember();
+
 void buatIDMember(char id[5]);
+
 void tulisUlangIDMember(int idTerakhir);
+
 void tambahMember();
+
 void tampilkanMember();
+
 void editMember();
+
 void hapusMember();
 void menuPilihTier();
 void pilihTier(char tier[20]);
