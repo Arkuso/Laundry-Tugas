@@ -7,7 +7,7 @@
 typedef struct
 {
     char id[5];
-    char nama[50];
+    char nama[61];
     char telepon[14];
     int Layanan;
     int berat;
@@ -17,14 +17,21 @@ typedef struct
 } transaksi;
 
 void menuUtama();
+
 void keluarProgram();
+
 void error(char pesan[]);
+
 void pilihMenu();
 
 void menuInputTransaksi();
+
 int jumlahInputTransaksi();
+
 int pengulanganInputTransaksi(int jumlahInput);
+
 void tipePelanggan();
+
 int pilihTipePelanggan();
 
 void ambilTanggal(char tanggal[11]);
@@ -33,7 +40,7 @@ int inputPelangganMember();
 
 int pilihMember(char idMember[5]);
 
-int getNamaMember(char idMember[5], char nama[50]);
+int getNamaMember(char idMember[5], char nama[61]);
 
 int getTeleponMember(char idMember[5], char telepon[14]);
 
@@ -44,13 +51,16 @@ void cekDiskonMember(int berat, char tier[20], float *diskon);
 int inputPelanggan();
 
 int ambilID();
+
 void buatID(char id[5]);
+
 void tulisUlangID(int idTerakhir);
 
 int tampilanPilihMember(char idMember[5]);
+
 int validasiKetersediaanMember();
 
-void inputNama(char nama[50]);
+void inputNama(char nama[61]);
 
 void inputTelepon(char telepon[14]);
 
@@ -72,33 +82,50 @@ int simpanTransaksi(transaksi data, char tanggal[11]);
 
 // Validasi (Nabhan)
 int validasiPilihan(int pilihan, int batas);
-int validasiNama(char nama[50]);
+
+int validasiNama(char nama[61]);
+
 int validasiTelepon(char telepon[14]);
+
 void validasiBerat(int hasil, int *berat);
 
 // Cetak Data (Rafael)
 void tampilkanMenuCetakData();
+
 void menuCetakData();
+
 void cetakHeaderLaporan(char subJudul[]);
+
 void cetakHeaderTabel();
 
 void cetakSatuBaris(char id[], char nama[], char telp[], char layanan[], char berat[], char biaya[], char tanggal[]);
 
 void cetakRingkasanLaporan(int totalTransaksi, int totalBerat, long long totalPendapatan);
+
 void tampilkanSemuaTransaksi();
+
 void filterJenisLayanan();
+
 void tampilkanTransaksi(char filterLayanan[]);
+
 void tampilkanRingkasanRekapitulasi();
 
 // Cari Transaksi (Opsi 3)
+
 void keHurufKecil(char asal[], char hasil[]);
-void inputKataKunci(char kataKunci[50]);
-void prosesCariTransaksi(char kataKunci[50]);
+
+void inputKataKunci(char kataKunci[61]);
+
+void prosesCariTransaksi(char kataKunci[61]);
+
 void cariTransaksiBerdasarkanNama();
 
 // Kelola Member (Arsya)
+
 void menuKelolaMember();
+
 int ambilIDMember();
+
 void buatIDMember(char id[5]);
 int tulisUlangIDMember(int idTerakhir);
 void tambahMember();
@@ -106,8 +133,11 @@ void tambahMember();
 void tampilkanMember(int jeda);
 
 void editMember();
+
 void hapusMember();
+
 void menuPilihTier();
+
 void pilihTier(char tier[20]);
 
 void laporanPendapatanBulanan();
@@ -412,7 +442,7 @@ int inputPelangganMember()
     return 1;
 }
 
-int getNamaMember(char idMember[5], char nama[50])
+int getNamaMember(char idMember[5], char nama[61])
 {
     FILE *file = fopen("member.txt", "r");
 
@@ -433,6 +463,13 @@ int getNamaMember(char idMember[5], char nama[50])
 
         if (id && namaMember && strcmp(id, idMember) == 0)
         {
+            if (strlen(namaMember) > 60)
+            {
+                fclose(file);
+                error("Nama member melebihi 60 karakter.");
+                return 0;
+            }
+
             strcpy(nama, namaMember);
             fclose(file);
             return 1;
@@ -662,16 +699,10 @@ void tulisUlangID(int idTerakhir)
     fclose(file);
 }
 
-void inputNama(char nama[50])
+void inputNama(char nama[61])
 {
     printf("\nMasukkan nama: ");
-    fgets(nama, 50, stdin);
-
-    if (strchr(nama, '\n') == NULL)
-    {
-        while (getchar() != '\n')
-            ;
-    }
+    fgets(nama, 61, stdin);
 
     if (!validasiNama(nama))
     {
@@ -776,8 +807,7 @@ void inputBerat(int *berat)
     printf("\nMasukkan berat cucian: ");
 
     int hasil = scanf("%d", berat);
-    while (getchar() != '\n')
-        ;
+
     validasiBerat(hasil, berat);
 }
 
@@ -828,8 +858,24 @@ int validasiPilihan(int pilihan, int batas)
     }
 }
 
-int validasiNama(char nama[50])
+int validasiNama(char nama[61])
 {
+    if (strchr(nama, '\n') == NULL)
+    {
+        int karakter = getchar();
+
+        if (karakter != '\n')
+        {
+            while (karakter != '\n')
+            {
+                karakter = getchar();
+            }
+
+            error("Nama maksimal 60 karakter.");
+            return 0;
+        }
+    }
+
     if (nama[0] == '\n' || nama[0] == '\0')
     {
         error("Nama tidak boleh kosong.");
@@ -840,9 +886,9 @@ int validasiNama(char nama[50])
         error("Nama tidak boleh diawali spasi.");
         return 0;
     }
-    else if (strpbrk(nama, "1234567890"))
+    else if (strspn(nama, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ \n") != strlen(nama))
     {
-        error("Nama tidak boleh berisi angka.");
+        error("Nama hanya boleh berisi huruf dan spasi.");
         return 0;
     }
     else
@@ -861,7 +907,7 @@ int validasiTelepon(char telepon[14])
     else if (telepon[0] == ' ')
     {
         error("Nomor telepon tidak boleh diawali spasi.");
-        return 0;
+        return 0;   
     }
     else if (strpbrk(telepon, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"))
     {
@@ -886,9 +932,21 @@ int validasiTelepon(char telepon[14])
 
 void validasiBerat(int hasil, int *berat)
 {
+    int karakter = getchar();
+
+    if (karakter != '\n')
+    {
+        hasil = 0;
+
+        while (karakter != '\n')
+        {
+            karakter = getchar();
+        }
+    }
+
     if (hasil != 1)
     {
-        error("Berat harus berupa angka.");
+        error("Berat harus berupa bilangan bulat.");
         inputBerat(berat);
     }
     else if (*berat <= 0)
@@ -1231,15 +1289,15 @@ void tampilkanRingkasanRekapitulasi()
 void keHurufKecil(char asal[], char hasil[])
 {
     int i = 0;
-    while (asal[i] != '\0')
+    while (asal[i] != '\0' && i < 60)
     {
-        hasil[i] = tolower(asal[i]);
+        hasil[i] = tolower((unsigned char)asal[i]);
         i++;
     }
     hasil[i] = '\0';
 }
 
-void inputKataKunci(char kataKunci[50])
+void inputKataKunci(char kataKunci[61])
 {
     while (1)
     {
@@ -1249,7 +1307,7 @@ void inputKataKunci(char kataKunci[50])
         printf("    ---[ CARI TRANSAKSI PELANGGAN ]---\n");
         printf("========================================\n");
         printf("Masukkan nama pelanggan yang dicari: ");
-        fgets(kataKunci, 50, stdin);
+        fgets(kataKunci, 61, stdin);
 
         if (strchr(kataKunci, '\n') == NULL)
         {
@@ -1277,7 +1335,7 @@ void inputKataKunci(char kataKunci[50])
     }
 }
 
-void prosesCariTransaksi(char kataKunci[50])
+void prosesCariTransaksi(char kataKunci[61])
 {
     char subJudul[80];
     sprintf(subJudul, "Hasil Pencarian: %s", kataKunci);
@@ -1295,7 +1353,7 @@ void prosesCariTransaksi(char kataKunci[50])
 
     cetakHeaderTabel();
 
-    char kataKunciKecil[50];
+    char kataKunciKecil[61];
     keHurufKecil(kataKunci, kataKunciKecil);
 
     char baris[256];
@@ -1324,7 +1382,7 @@ void prosesCariTransaksi(char kataKunci[50])
 
         if (id && nama && telp && layanan && beratStr && biayaStr)
         {
-            char namaKecil[50];
+            char namaKecil[61];
             keHurufKecil(nama, namaKecil);
 
             if (strstr(namaKecil, kataKunciKecil) != NULL)
@@ -1349,7 +1407,7 @@ void prosesCariTransaksi(char kataKunci[50])
 
 void cariTransaksiBerdasarkanNama()
 {
-    char kataKunci[50];
+    char kataKunci[61];
     inputKataKunci(kataKunci);
     prosesCariTransaksi(kataKunci);
 }
@@ -1531,7 +1589,7 @@ void tambahMember()
     printf("         DAFTAR MEMBER BARU\n");
     printf("========================================\n");
 
-    char nama[50];
+    char nama[61];
     inputNama(nama);
 
     char telepon[14];
@@ -1634,7 +1692,7 @@ void tampilkanMember(int jeda)
         printf("  Belum ada data member.\n");
     }
 
-    printf("------------------------------------------------------------------------------\n");
+    printf("------------------------------------------------------------------------------------------------\n");
     printf("Total Member: %d\n", totalMember);
     printf("==============================================================================\n");
 
@@ -1702,7 +1760,7 @@ void editMember()
             printf("\nData lama: %s | %s | %s\n", nama, telp, tier);
             printf("Masukkan data baru:\n");
 
-            char namaBaru[50];
+            char namaBaru[61];
             inputNama(namaBaru);
 
             char teleponBaru[14];
