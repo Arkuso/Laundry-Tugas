@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <time.h>
 
 void menuUtama(); // Tampilkan Menu Utama
 
@@ -21,7 +22,17 @@ void tipePelanggan();
 
 void pilihTipePelanggan();
 
+void ambilTanggal(char tanggal[11]);
+
 void inputPelangganMember();
+
+int pilihMember(char idMember[5]);
+
+int getNamaMember(char idMember[5], char nama[50]);
+
+int getTeleponMember(char idMember[5], char telepon[15]);
+
+void cekDiskonMember();
 
 void inputPelanggan();
 
@@ -34,14 +45,6 @@ void tulisUlangID(int idTerakhir);
 int tampilanPilihMember(char idMember[5]);
 
 int validasiKetersediaanMember();
-
-int pilihMember(char idMember[5]);
-
-int getNamaMember(char idMember[5], char nama[50]);
-
-int getTeleponMember(char idMember[5], char telepon[15]);
-
-void cekDiskonMember();
 
 void inputNama(char nama[50]);
 
@@ -99,7 +102,7 @@ void tulisUlangIDMember(int idTerakhir);
 
 void tambahMember();
 
-void tampilkanMember();
+void tampilkanMember(int jeda);
 
 void editMember();
 
@@ -242,20 +245,32 @@ void pilihTipePelanggan()
     }
 }
 
+void ambilTanggal(char tanggal[11])
+{
+    time_t sekarang = time(NULL);
+
+    strftime(tanggal, 11, "%d/%m/%Y", localtime(&sekarang));
+}
+
 void inputPelangganMember()
 {
     char idMember[5];
 
     if (!tampilanPilihMember(idMember))
-{
-    printf("\nTekan Enter untuk kembali...");
-    getchar();
+    {
+        printf("\nTekan Enter untuk kembali...");
+        getchar();
+        
+        tipePelanggan();
+        pilihTipePelanggan();
 
-    tipePelanggan();
-    pilihTipePelanggan();
+        return;
+    }
 
-    return;
-}
+    char tanggal[11];
+    ambilTanggal(tanggal);
+
+    printf("\nTransaksi dibuat pada tanggal: %s\n", tanggal);
 
     char nama[50];
 
@@ -300,7 +315,7 @@ void inputPelangganMember()
     FILE *file = fopen("data.txt", "a");
     if (file != NULL)
     {
-        fprintf(file, "%s|%s|%s|%s|%d|%d\n", id, nama, telepon, layanan, berat, biayaAkhir);
+        fprintf(file, "%s|%s|%s|%s|%d|%d|%s\n", id, nama, telepon, layanan, berat, biayaAkhir, tanggal);
         fclose(file);
     }
 }
@@ -369,10 +384,18 @@ int getTeleponMember(char idMember[5], char telepon[15])
 }
 
 void cekDiskonMember()
-{}
+{
+}
 
 void inputPelanggan()
 { // Modular InputPelanggan
+    system("cls");
+
+    char tanggal[11];
+    ambilTanggal(tanggal);
+
+    printf("Transaksi dibuat pada tanggal: %s\n", tanggal);
+
     char nama[50];
     inputNama(nama);
 
@@ -408,7 +431,7 @@ void inputPelanggan()
     FILE *file = fopen("data.txt", "a");
     if (file != NULL)
     {
-        fprintf(file, "%s|%s|%s|%s|%d|%d\n", id, nama, telepon, layanan, berat, biayaAkhir);
+        fprintf(file, "%s|%s|%s|%s|%d|%d|%s\n", id, nama, telepon, layanan, berat, biayaAkhir, tanggal);
         fclose(file);
     }
 }
@@ -657,7 +680,7 @@ int tampilanPilihMember(char idMember[5])
         return 0;
     }
 
-    tampilkanMember();
+    tampilkanMember(0);
 
     return pilihMember(idMember);
 }
@@ -999,13 +1022,14 @@ void menuKelolaMember()
 
         if (scanf("%d", &pilihan) != 1)
         {
-            while (getchar() != '\n')
-                ;
+            while (getchar() != '\n');
+
             error("Nomor yang anda masukkan tidak ada dalam opsi.");
             printf("Tekan Enter untuk melanjutkan...");
             getchar();
             continue;
         }
+
         getchar();
 
         if (pilihan == 1)
@@ -1014,7 +1038,7 @@ void menuKelolaMember()
         }
         else if (pilihan == 2)
         {
-            tampilkanMember();
+            tampilkanMember(1);
         }
         else if (pilihan == 3)
         {
@@ -1114,7 +1138,7 @@ void tambahMember()
     getchar();
 }
 
-void tampilkanMember()
+void tampilkanMember(int jeda)
 {
     system("cls");
     printf("============================================================\n");
@@ -1122,16 +1146,23 @@ void tampilkanMember()
     printf("============================================================\n");
 
     FILE *file = fopen("member.txt", "r");
+
     if (file == NULL)
     {
         printf("  Belum ada data member (file 'member.txt' belum ada).\n");
         printf("============================================================\n");
-        printf("\nTekan Enter untuk kembali...");
-        getchar();
+
+        if (jeda == 1)
+        {
+            printf("\nTekan Enter untuk kembali...");
+            getchar();
+        }
+
         return;
     }
 
-    printf("| %-6s | %-25s | %-18s |\n", "ID", "Nama Member", "No. Telepon");
+    printf("| %-6s | %-25s | %-18s |\n", 
+           "ID", "Nama Member", "No. Telepon");
     printf("------------------------------------------------------------\n");
 
     char baris[256];
@@ -1140,6 +1171,7 @@ void tampilkanMember()
     while (fgets(baris, sizeof(baris), file) != NULL)
     {
         baris[strcspn(baris, "\r\n")] = '\0';
+
         if (baris[0] == '\0')
         {
             continue;
@@ -1151,7 +1183,8 @@ void tampilkanMember()
 
         if (id && nama && telp)
         {
-            printf("| %-6.6s | %-25.25s | %-18.18s |\n", id, nama, telp);
+            printf("| %-6.6s | %-25.25s | %-18.18s |\n",
+                   id, nama, telp);
             totalMember++;
         }
     }
@@ -1166,8 +1199,12 @@ void tampilkanMember()
     printf("------------------------------------------------------------\n");
     printf("Total Member: %d\n", totalMember);
     printf("============================================================\n");
-    printf("\nTekan Enter untuk kembali...");
-    getchar();
+
+    if (jeda == 1)
+    {
+        printf("\nTekan Enter untuk kembali...");
+        getchar();
+    }
 }
 
 void editMember()
@@ -1322,6 +1359,3 @@ void hapusMember()
     printf("\nTekan Enter untuk kembali...");
     getchar();
 }
-
-
-
