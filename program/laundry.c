@@ -7,7 +7,7 @@
 typedef struct
 {
     char id[5];
-    char nama[50];
+    char nama[61];
     char telepon[14];
     int Layanan;
     int berat;
@@ -17,14 +17,21 @@ typedef struct
 } transaksi;
 
 void menuUtama();
+
 void keluarProgram();
+
 void error(char pesan[]);
+
 void pilihMenu();
 
 void menuInputTransaksi();
+
 int jumlahInputTransaksi();
+
 int pengulanganInputTransaksi(int jumlahInput);
+
 void tipePelanggan();
+
 int pilihTipePelanggan();
 
 void ambilTanggal(char tanggal[11]);
@@ -44,10 +51,13 @@ void cekDiskonMember(int berat, char tier[20], float *diskon);
 int inputPelanggan();
 
 int ambilID();
+
 void buatID(char id[5]);
+
 void tulisUlangID(int idTerakhir);
 
 int tampilanPilihMember(char idMember[5]);
+
 int validasiKetersediaanMember();
 
 void inputNama(char nama[50]);
@@ -72,42 +82,64 @@ int simpanTransaksi(transaksi data, char tanggal[11]);
 
 // Validasi (Nabhan)
 int validasiPilihan(int pilihan, int batas);
+
 int validasiNama(char nama[50]);
+
 int validasiTelepon(char telepon[14]);
+
 void validasiBerat(int hasil, int *berat);
 
 // Cetak Data (Rafael)
 void tampilkanMenuCetakData();
+
 void menuCetakData();
+
 void cetakHeaderLaporan(char subJudul[]);
+
 void cetakHeaderTabel();
 
 void cetakSatuBaris(char id[], char nama[], char telp[], char layanan[], char berat[], char biaya[], char tanggal[]);
 
 void cetakRingkasanLaporan(int totalTransaksi, int totalBerat, long long totalPendapatan);
+
 void tampilkanSemuaTransaksi();
+
 void filterJenisLayanan();
+
 void tampilkanTransaksi(char filterLayanan[]);
+
 void tampilkanRingkasanRekapitulasi();
 
 // Cari Transaksi (Opsi 3)
+
 void keHurufKecil(char asal[], char hasil[]);
+
 void inputKataKunci(char kataKunci[50]);
+
 void prosesCariTransaksi(char kataKunci[50]);
+
 void cariTransaksiBerdasarkanNama();
 
 // Kelola Member (Arsya)
+
 void menuKelolaMember();
+
 int ambilIDMember();
+
 void buatIDMember(char id[5]);
+
 void tulisUlangIDMember(int idTerakhir);
+
 void tambahMember();
 
 void tampilkanMember(int jeda);
 
 void editMember();
+
 void hapusMember();
+
 void menuPilihTier();
+
 void pilihTier(char tier[20]);
 
 void laporanPendapatanBulanan();
@@ -662,16 +694,10 @@ void tulisUlangID(int idTerakhir)
     fclose(file);
 }
 
-void inputNama(char nama[50])
+void inputNama(char nama[61])
 {
     printf("\nMasukkan nama: ");
-    fgets(nama, 50, stdin);
-
-    if (strchr(nama, '\n') == NULL)
-    {
-        while (getchar() != '\n')
-            ;
-    }
+    fgets(nama, 61, stdin);
 
     if (!validasiNama(nama))
     {
@@ -776,8 +802,7 @@ void inputBerat(int *berat)
     printf("\nMasukkan berat cucian: ");
 
     int hasil = scanf("%d", berat);
-    while (getchar() != '\n')
-        ;
+
     validasiBerat(hasil, berat);
 }
 
@@ -828,8 +853,24 @@ int validasiPilihan(int pilihan, int batas)
     }
 }
 
-int validasiNama(char nama[50])
+int validasiNama(char nama[61])
 {
+    if (strchr(nama, '\n') == NULL)
+    {
+        int karakter = getchar();
+
+        if (karakter != '\n')
+        {
+            while (karakter != '\n')
+            {
+                karakter = getchar();
+            }
+
+            error("Nama maksimal 60 karakter.");
+            return 0;
+        }
+    }
+
     if (nama[0] == '\n' || nama[0] == '\0')
     {
         error("Nama tidak boleh kosong.");
@@ -840,9 +881,9 @@ int validasiNama(char nama[50])
         error("Nama tidak boleh diawali spasi.");
         return 0;
     }
-    else if (strpbrk(nama, "1234567890"))
+    else if (strspn(nama, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ \n") != strlen(nama))
     {
-        error("Nama tidak boleh berisi angka.");
+        error("Nama hanya boleh berisi huruf dan spasi.");
         return 0;
     }
     else
@@ -861,7 +902,7 @@ int validasiTelepon(char telepon[14])
     else if (telepon[0] == ' ')
     {
         error("Nomor telepon tidak boleh diawali spasi.");
-        return 0;
+        return 0;   
     }
     else if (strpbrk(telepon, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"))
     {
@@ -886,9 +927,21 @@ int validasiTelepon(char telepon[14])
 
 void validasiBerat(int hasil, int *berat)
 {
+    int karakter = getchar();
+
+    if (karakter != '\n')
+    {
+        hasil = 0;
+
+        while (karakter != '\n')
+        {
+            karakter = getchar();
+        }
+    }
+
     if (hasil != 1)
     {
-        error("Berat harus berupa angka.");
+        error("Berat harus berupa bilangan bulat.");
         inputBerat(berat);
     }
     else if (*berat <= 0)
