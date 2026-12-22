@@ -1400,7 +1400,7 @@ void prosesCariTransaksi(char kataKunci[61])
         printf("  Data transaksi dengan nama '%s' tidak ditemukan.\n", kataKunci);
     }
 
-    printf("====================================================================================================\n");
+    printf("==========================================================================\n");
     printf("\nTekan Enter untuk kembali ke Menu Utama...");
     getchar();
 }
